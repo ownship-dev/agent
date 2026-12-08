@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/ownship/agent/internal/balancer"
 	"github.com/ownship/agent/internal/cloudflare"
 	agentv1 "github.com/ownship/agent/internal/gen/ownship/agent/v1"
 	"github.com/ownship/agent/internal/lanproxy"
@@ -33,6 +34,8 @@ type Deployer struct {
 	ts  *tsingress.Ingress
 	// Where a relayed backup buddy's S3 calls go; empty disables relayed targets.
 	controlPlaneURL string
+	// Spreads a project's traffic over its replicas.
+	bal *balancer.Manager
 }
 
 func (d *Deployer) SetControlPlaneURL(u string) {
@@ -56,6 +59,7 @@ func NewDeployer(orch Orchestrator, rtl *RuntimeLogs, waker *Waker, lan *lanprox
 		ts:            ts,
 		appmon:        NewAppMonitor(filepath.Join(filepath.Dir(serviceStatePath), "appmon.json")),
 	}
+	d.bal = balancer.New(filepath.Join(filepath.Dir(serviceStatePath), "balancers.json"), hostReachableIP(), d.services.get)
 	waker.SetOnWake(d.appmon.Resume)
 	if gs, ok := orch.(interface {
 		GuestStopped(ctx context.Context, workloadID string) bool
@@ -131,6 +135,10 @@ func workloadID(projectID, previewID, serviceID string) string {
 func (d *Deployer) Deploy(ctx context.Context, cmd *agentv1.Deploy, emit Emit) error {
 	id := cmd.GetDeploymentId()
 	wl := workloadID(cmd.GetProjectId(), cmd.GetPreviewId(), cmd.GetServiceId())
+	replica := cmd.GetReplicaId()
+	if replica != "" {
+		wl = replica
+	}
 	var seq atomic.Uint64
 	logLine := func(stream agentv1.LogStream, text string) {
 		_ = emit(logChunk(id, seq.Add(1), stream, text))
@@ -199,15 +207,21 @@ func (d *Deployer) Deploy(ctx context.Context, cmd *agentv1.Deploy, emit Emit) e
 		d.abortEngineSwitch(ctx, wl, logLine)
 		return err
 	}
-	if err := d.runPreDeployHook(ctx, cmd, wl, id, logLine, emit); err != nil {
-		d.abortEngineSwitch(ctx, wl, logLine)
-		return err
+	// Hooks run once per deploy, on the primary; a replica only has to come up healthy.
+	if replica == "" {
+		if err := d.runPreDeployHook(ctx, cmd, wl, id, logLine, emit); err != nil {
+			d.abortEngineSwitch(ctx, wl, logLine)
+			return err
+		}
 	}
 	if err := d.runHealthGate(ctx, cmd, wl, id, target, logLine, emit); err != nil {
 		d.abortEngineSwitch(ctx, wl, logLine)
 		return err
 	}
 	d.finalizeEngineSwitch(ctx, wl, logLine)
+	if replica != "" {
+		return d.replicaDeployed(cmd, wl, image, target, emit)
+	}
 
 	url, lanCA, err := d.configureRouting(ctx, cmd, wl, id, target, logLine, emit)
 	if err != nil {
@@ -241,6 +255,65 @@ func (d *Deployer) Deploy(ctx context.Context, cmd *agentv1.Deploy, emit Emit) e
 			},
 		},
 	})
+}
+
+// replicaDeployed joins a healthy replica to its project's balancer here and tells the control
+// plane where that balancer listens, so the primary machine can forward to it.
+func (d *Deployer) replicaDeployed(cmd *agentv1.Deploy, wl, image string, target Target, emit Emit) error {
+	balancerURL, err := d.bal.AddLocal(cmd.GetProjectId(), wl, false)
+	if err != nil {
+		return &CodedError{Code: CodeRunFailed, Err: fmt.Errorf("balancer: %w", err)}
+	}
+	return emit(&agentv1.Event{
+		Payload: &agentv1.Event_Deployed{
+			Deployed: &agentv1.Deployed{
+				ReplicaId:   wl,
+				BalancerUrl: balancerURL,
+				Actual: &agentv1.ActualState{
+					ContainerId: target.ContainerID,
+					LxcId:       target.LxcID,
+					Ip:          hostFromURL(target.URL),
+					ImageDigest: image,
+				},
+				GuestKind: target.GuestKind,
+			},
+		},
+	})
+}
+
+// BalancerUpdate replaces a project's pool here and, under a Cloudflare Load Balancer, routes the
+// project's hostnames through this machine's own tunnel to it.
+func (d *Deployer) BalancerUpdate(ctx context.Context, cmd *agentv1.BalancerUpdate, emit Emit) error {
+	if cmd.GetRemove() {
+		d.bal.Remove(cmd.GetProjectId())
+		return nil
+	}
+	cfg := balancer.Config{
+		ProjectID:  cmd.GetProjectId(),
+		Strategy:   cmd.GetStrategy(),
+		Mode:       cmd.GetMode(),
+		Locals:     cmd.GetLocalWorkloads(),
+		PoolKey:    cmd.GetPoolKey(),
+		HealthPath: cmd.GetHealthPath(),
+		Ingress:    cmd.GetIngress(),
+	}
+	for _, p := range cmd.GetPeers() {
+		cfg.Peers = append(cfg.Peers, balancer.Peer{URL: p.GetUrl(), Weight: int(p.GetWeight())})
+	}
+	url, err := d.bal.Apply(cfg)
+	if err != nil {
+		return err
+	}
+	cf := cmd.GetCloudflare()
+	hostnames := routableHostnames(cf)
+	if len(hostnames) == 0 || cf.GetApiToken() == "" {
+		return nil
+	}
+	targets := make([]cloudflare.Target, 0, len(hostnames))
+	for _, h := range hostnames {
+		targets = append(targets, targetFor(cf, h))
+	}
+	return d.cf.RouteAll(ctx, targets, url)
 }
 
 // engineSwitcher finalizes an engine switch after the health gate, or aborts it on failure.
@@ -438,6 +511,18 @@ func (d *Deployer) configureRouting(ctx context.Context, cmd *agentv1.Deploy, wl
 	} else {
 		d.waker.Unregister(wl)
 	}
+	if cmd.GetPreviewId() == "" && cmd.GetServiceId() == "" {
+		if cmd.GetBalanced() {
+			if bu, err := d.bal.AddLocal(cmd.GetProjectId(), wl, true); err != nil {
+				logLine(agentv1.LogStream_LOG_STREAM_SYSTEM_WARN, "load balancer unavailable, routing straight to this replica: "+err.Error())
+			} else {
+				routeTarget = bu
+				logLine(agentv1.LogStream_LOG_STREAM_SYSTEM_OK, "load balancing replicas via "+bu)
+			}
+		} else if d.bal.Has(cmd.GetProjectId()) {
+			d.bal.Remove(cmd.GetProjectId())
+		}
+	}
 	if len(hostnames) > 0 && cf.GetApiToken() != "" {
 		if err := emitLifecycle(emit, id, agentv1.Phase_PHASE_ROUTING, "configuring Cloudflare routes"); err != nil {
 			return "", "", err
@@ -570,6 +655,7 @@ func targetFor(cf *agentv1.CloudflareTarget, hostname string) cloudflare.Target 
 		APIToken:  cf.GetApiToken(),
 		AccountID: cf.GetAccountId(),
 		ZoneID:    cf.GetZoneId(),
+		SkipDNS:   cf.GetSkipDns(),
 	}
 }
 
@@ -587,7 +673,7 @@ func (d *Deployer) RouteUpdate(ctx context.Context, cmd *agentv1.RouteUpdate, em
 	if len(cmd.GetAdd()) == 0 {
 		return nil
 	}
-	service, ok := d.services.get(cmd.GetProjectId())
+	service, ok := d.routeService(cmd.GetProjectId())
 	if !ok {
 		return fmt.Errorf("project %s is not running; domain will attach on next deploy", cmd.GetProjectId())
 	}
@@ -597,6 +683,14 @@ func (d *Deployer) RouteUpdate(ctx context.Context, cmd *agentv1.RouteUpdate, em
 		}
 	}
 	return nil
+}
+
+// routeService is where a project's routes point: its balancer when it has replicas.
+func (d *Deployer) routeService(projectID string) (string, bool) {
+	if u := d.bal.URL(projectID); u != "" {
+		return u, true
+	}
+	return d.services.get(projectID)
 }
 
 func (d *Deployer) lanRouteUpdate(cmd *agentv1.RouteUpdate, lan *agentv1.LanTarget) error {
@@ -609,7 +703,7 @@ func (d *Deployer) lanRouteUpdate(cmd *agentv1.RouteUpdate, lan *agentv1.LanTarg
 	if len(cmd.GetAdd()) == 0 {
 		return nil
 	}
-	service, ok := d.services.get(cmd.GetProjectId())
+	service, ok := d.routeService(cmd.GetProjectId())
 	if !ok {
 		return fmt.Errorf("project %s is not running; LAN routes will attach on next deploy", cmd.GetProjectId())
 	}
@@ -675,6 +769,8 @@ func (d *Deployer) Destroy(ctx context.Context, cmd *agentv1.Destroy, emit Emit)
 	d.waker.Unregister(wl)
 	d.appmon.Remove(wl)
 	d.services.remove(wl)
+	d.bal.RemoveLocal(wl)
+	d.bal.Remove(wl)
 	if d.lan != nil {
 		_ = d.lan.Drop(wl)
 	}

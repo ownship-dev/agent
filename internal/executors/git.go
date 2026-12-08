@@ -92,3 +92,8 @@ func (localGit) hasCheckout(_ context.Context, dest string) bool {
 }
 
 func (localGit) removeAll(_ context.Context, dest string) error { return os.RemoveAll(dest) }
+
+// GitCheckout clones repo into dest on the agent's host, for callers outside this package.
+func GitCheckout(ctx context.Context, repo *agentv1.RepoSource, dest string, onLine LogFunc) error {
+	return gitSync(ctx, localGit{}, repo, dest, false, onLine)
+}

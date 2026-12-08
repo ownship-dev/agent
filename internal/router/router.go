@@ -23,7 +23,7 @@ const seenCap = 2048
 
 // Capabilities names commands and behaviours added after the original set, announced in Hello.
 // A new live-channel command joins here, or the control plane refuses it.
-var Capabilities = []string{"db_query", "self_update", "adopt", "mongo_typed_json", "uninstall", "vm_workloads", "root_password"}
+var Capabilities = []string{"db_query", "self_update", "adopt", "mongo_typed_json", "uninstall", "vm_workloads", "root_password", "replicas", "terraform"}
 
 type Router struct {
 	exec executors.Executor
@@ -32,6 +32,8 @@ type Router struct {
 	Uninstall func() error
 	// Builds a fresh Hello; unset in tests.
 	Announce func(context.Context) *agentv1.Event
+	// Runs Terraform stacks; unset in tests.
+	Terraform TerraformRunner
 
 	mu   sync.Mutex
 	seen map[string]struct{}
@@ -89,9 +91,32 @@ func (r *Router) Handle(ctx context.Context, cmd *agentv1.Command, emit executor
 
 	switch cmd.GetPayload().(type) {
 	case *agentv1.Command_Deploy:
-		r.run(ctx, cmd.GetDeploy().GetDeploymentId(), emit, func(c context.Context) error {
-			return r.exec.Deploy(c, cmd.GetDeploy(), emit)
+		deployEmit := emit
+		if rid := cmd.GetDeploy().GetReplicaId(); rid != "" {
+			// A replica has no deployment row, so its failure is keyed by the replica id.
+			deployEmit = func(e *agentv1.Event) error {
+				if f := e.GetError(); f != nil {
+					f.ReplicaId = rid
+				}
+				return emit(e)
+			}
+		}
+		r.run(ctx, cmd.GetDeploy().GetDeploymentId(), deployEmit, func(c context.Context) error {
+			return r.exec.Deploy(c, cmd.GetDeploy(), deployEmit)
 		})
+	case *agentv1.Command_BalancerUpdate:
+		r.run(ctx, "", emit, func(c context.Context) error {
+			return r.exec.BalancerUpdate(c, cmd.GetBalancerUpdate(), emit)
+		})
+	case *agentv1.Command_TerraformRun:
+		if r.Terraform == nil {
+			_ = emit(&agentv1.Event{Payload: &agentv1.Event_TerraformResult{TerraformResult: &agentv1.TerraformResult{
+				RunId: cmd.GetTerraformRun().GetRunId(), Error: "this agent can't run Terraform",
+			}}})
+			return
+		}
+		// Its own timeout: an apply may outlast commandTimeout.
+		r.Terraform.Handle(ctx, cmd.GetTerraformRun(), emit)
 	case *agentv1.Command_Destroy:
 		r.run(ctx, "", emit, func(c context.Context) error {
 			return r.exec.Destroy(c, cmd.GetDestroy(), emit)
@@ -188,6 +213,10 @@ func (r *Router) Handle(ctx context.Context, cmd *agentv1.Command, emit executor
 		r.log.Warn("unhandled command", "id", cmd.GetId())
 		_ = emit(failure("", fmt.Errorf("unhandled command type")))
 	}
+}
+
+type TerraformRunner interface {
+	Handle(ctx context.Context, cmd *agentv1.TerraformRun, emit executors.Emit)
 }
 
 // rootPasswordExecutor is optional so test executors need not implement it.

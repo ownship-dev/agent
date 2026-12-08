@@ -37,6 +37,7 @@ type Config struct {
 	WorkspacesDir string
 	// Workload id to service URL, for domain changes without a redeploy.
 	ServiceStatePath string
+	TerraformDir     string
 	// Container engine per local workload.
 	EngineStatePath string
 	// Link bridge ports for cross-engine private links.
@@ -69,6 +70,14 @@ func Load() (Config, error) {
 		serviceStatePath = filepath.Join(home, ".ownship", "services.json")
 	}
 	stateDir := filepath.Join(home, ".ownship")
+	// Terraform runs as nobody when the agent is root, so its files can't sit under root's home.
+	terraformDir := os.Getenv("AGENT_TERRAFORM_DIR")
+	if terraformDir == "" {
+		terraformDir = filepath.Join(stateDir, "terraform")
+		if os.Geteuid() == 0 {
+			terraformDir = "/var/lib/ownship/terraform"
+		}
+	}
 	engineStatePath := os.Getenv("AGENT_ENGINE_STATE_PATH")
 	if engineStatePath == "" {
 		engineStatePath = filepath.Join(stateDir, "engines.json")
@@ -94,6 +103,7 @@ func Load() (Config, error) {
 		VMImageCacheDir:     os.Getenv("VM_IMAGE_CACHE_DIR"),
 		WorkspacesDir:       workspacesDir,
 		ServiceStatePath:    serviceStatePath,
+		TerraformDir:        terraformDir,
 		EngineStatePath:     engineStatePath,
 		LinkBridgeStatePath: filepath.Join(stateDir, "linkbridge.json"),
 		LanDir:              filepath.Join(stateDir, "lan"),

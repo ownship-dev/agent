@@ -18,6 +18,7 @@ import (
 	agentv1 "github.com/ownship/agent/internal/gen/ownship/agent/v1"
 	"github.com/ownship/agent/internal/hardware"
 	"github.com/ownship/agent/internal/router"
+	"github.com/ownship/agent/internal/terraform"
 	"github.com/ownship/agent/internal/uninstall"
 )
 
@@ -451,5 +452,6 @@ func (c *Client) reportState(ctx context.Context, emit executors.Emit) {
 func newRouter(cfg config.Config, exec executors.Executor, log *slog.Logger) *router.Router {
 	r := router.New(exec, log)
 	r.Uninstall = func() error { return uninstall.Run(cfg) }
+	r.Terraform = terraform.New(cfg.TerraformDir, log)
 	return r
 }

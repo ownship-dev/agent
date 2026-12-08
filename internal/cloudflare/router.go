@@ -20,6 +20,8 @@ type Target struct {
 	APIToken  string
 	AccountID string
 	ZoneID    string
+	// A Cloudflare Load Balancer owns the DNS name, so only the tunnel ingress is written.
+	SkipDNS bool
 }
 
 type Router struct {
@@ -41,6 +43,9 @@ func (r *Router) Route(ctx context.Context, t Target, service string) error {
 
 	if err := r.upsertIngress(ctx, t, service); err != nil {
 		return fmt.Errorf("tunnel ingress: %w", err)
+	}
+	if t.SkipDNS {
+		return nil
 	}
 	if err := r.upsertDNS(ctx, t); err != nil {
 		return fmt.Errorf("dns record: %w", err)
@@ -65,6 +70,9 @@ func (r *Router) RouteAll(ctx context.Context, targets []Target, service string)
 	errs := make([]error, len(targets))
 	var wg sync.WaitGroup
 	for i, t := range targets {
+		if t.SkipDNS {
+			continue
+		}
 		wg.Add(1)
 		go func(i int, t Target) {
 			defer wg.Done()
