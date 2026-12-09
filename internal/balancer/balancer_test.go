@@ -147,10 +147,24 @@ func TestProbeTakesFailingReplicaOut(t *testing.T) {
 	}
 }
 
+// portListener reports the port it was asked for, so a test never depends on a real port being free.
+type portListener struct {
+	net.Listener
+	port int
+}
+
+func (l portListener) Addr() net.Addr { return &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: l.port} }
+
 func TestStateKeepsPortAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "balancers.json")
 	resolve := func(string) (string, bool) { return "http://127.0.0.1:9", true }
-	m := New(path, "127.0.0.1", resolve)
+	var asked []int
+	listen := func(port int) (net.Listener, error) {
+		asked = append(asked, port)
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		return portListener{ln, port}, err
+	}
+	m := newWithListen(path, "127.0.0.1", resolve, listen)
 	if _, err := m.Apply(Config{ProjectID: "p", Locals: []string{"p"}, Ingress: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -158,8 +172,12 @@ func TestStateKeepsPortAcrossRestart(t *testing.T) {
 	m.Remove("p")
 	m.state.put(Config{ProjectID: "p", Locals: []string{"p"}, Ingress: true}, port)
 
-	again := New(path, "127.0.0.1", resolve)
+	asked = nil
+	again := newWithListen(path, "127.0.0.1", resolve, listen)
 	defer again.Remove("p")
+	if len(asked) != 1 || asked[0] != port {
+		t.Fatalf("restore asked for ports %v, want only %d", asked, port)
+	}
 	if got := again.URL("p"); got != fmt.Sprintf("http://127.0.0.1:%d", port) {
 		t.Fatalf("restored at %s, want port %d", got, port)
 	}

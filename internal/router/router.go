@@ -23,7 +23,7 @@ const seenCap = 2048
 
 // Capabilities names commands and behaviours added after the original set, announced in Hello.
 // A new live-channel command joins here, or the control plane refuses it.
-var Capabilities = []string{"db_query", "self_update", "adopt", "mongo_typed_json", "uninstall", "vm_workloads", "root_password", "replicas", "terraform"}
+var Capabilities = []string{"db_query", "self_update", "adopt", "mongo_typed_json", "uninstall", "vm_workloads", "root_password", "replicas", "terraform", "deploy_cancel"}
 
 type Router struct {
 	exec executors.Executor
@@ -41,6 +41,9 @@ type Router struct {
 	ring [seenCap]string
 	pos  int
 	n    int // capped at seenCap
+
+	locks   opLocks
+	cancels cancels
 }
 
 func New(exec executors.Executor, log *slog.Logger) *Router {
@@ -87,6 +90,22 @@ func (r *Router) Handle(ctx context.Context, cmd *agentv1.Command, emit executor
 	if !r.firstSee(cmd.GetId()) {
 		r.log.Debug("duplicate command ignored", "id", cmd.GetId())
 		return
+	}
+
+	if c := cmd.GetCancelDeploy(); c != nil {
+		if !r.cancels.cancel(c.GetDeploymentId()) {
+			r.log.Info("cancel ignored: deploy not running or past its build", "deployment_id", c.GetDeploymentId())
+		}
+		return
+	}
+	if key := workloadKey(cmd); key != "" {
+		var release func()
+		var ok bool
+		ctx, emit, release, ok = r.lockWorkload(ctx, cmd, key, emit)
+		if !ok {
+			return
+		}
+		defer release()
 	}
 
 	switch cmd.GetPayload().(type) {
@@ -310,8 +329,42 @@ func (r *Router) selfUpdate(ctx context.Context, emit executors.Emit) {
 	}
 }
 
-// commandTimeout stops a hung tool wedging the agent.
-const commandTimeout = 30 * time.Minute
+// commandTimeout stops a hung tool wedging the agent. It starts once the workload lock is held.
+var commandTimeout = 30 * time.Minute
+
+// lockWorkload waits for the workload to be free. A primary deploy can be cancelled meanwhile and
+// says once a minute that it is waiting; ok is false when it never got the lock.
+func (r *Router) lockWorkload(ctx context.Context, cmd *agentv1.Command, key string, emit executors.Emit) (context.Context, executors.Emit, func(), bool) {
+	ctx, cancel := context.WithCancelCause(ctx)
+	deploymentID := ""
+	if d := cmd.GetDeploy(); d != nil && d.GetReplicaId() == "" {
+		deploymentID = d.GetDeploymentId()
+	}
+	var onWait func()
+	if deploymentID != "" {
+		r.cancels.add(deploymentID, cancel)
+		emit = r.cancels.stopsBeingCancellable(deploymentID, emit)
+		onWait = func() { _ = emit(waitingLog(deploymentID)) }
+	}
+	done := func() {
+		r.cancels.drop(deploymentID)
+		cancel(nil)
+	}
+	release, err := r.locks.acquire(ctx, key, onWait)
+	if err != nil {
+		done()
+		if errors.Is(err, errCancelRequested) {
+			_ = emit(failure(deploymentID, cancelledError()))
+		} else {
+			r.log.Warn("gave up waiting for the workload", "workload", key, "err", err)
+		}
+		return ctx, emit, nil, false
+	}
+	return ctx, emit, func() {
+		release()
+		done()
+	}, true
+}
 
 // The deployment id is logged so a failure can be linked to its deploy.
 func (r *Router) run(ctx context.Context, deploymentID string, emit executors.Emit, fn func(context.Context) error) {
@@ -321,6 +374,9 @@ func (r *Router) run(ctx context.Context, deploymentID string, emit executors.Em
 	ctx, end := telemetry.Span(ctx, "agent.command", telemetry.String("deployment.id", deploymentID))
 	defer end(&err)
 	if err = fn(ctx); err != nil {
+		if errors.Is(context.Cause(ctx), errCancelRequested) {
+			err = cancelledError()
+		}
 		r.log.Error("command execution failed", "deployment_id", deploymentID, "err", err)
 		_ = emit(failure(deploymentID, err))
 	}

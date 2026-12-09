@@ -93,13 +93,19 @@ type Manager struct {
 
 // New restores the pools saved at statePath, so ingress routes keep working across restarts.
 func New(statePath, host string, resolve Resolve) *Manager {
+	return newWithListen(statePath, host, resolve, func(port int) (net.Listener, error) {
+		return net.Listen("tcp", fmt.Sprintf(":%d", port))
+	})
+}
+
+func newWithListen(statePath, host string, resolve Resolve, listen func(int) (net.Listener, error)) *Manager {
 	m := &Manager{
 		pools:    map[string]*pool{},
 		resolve:  resolve,
 		host:     host,
 		state:    loadState(statePath),
 		client:   &http.Client{Timeout: 3 * time.Second},
-		listen:   func(port int) (net.Listener, error) { return net.Listen("tcp", fmt.Sprintf(":%d", port)) },
+		listen:   listen,
 		interval: 5 * time.Second,
 	}
 	for _, cfg := range m.state.configs() {

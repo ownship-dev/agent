@@ -3,6 +3,8 @@ package client
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"log/slog"
 	"net/http"
 	"os"
@@ -377,6 +379,13 @@ func vmImageStatus(id, state string, done, total int64, err error) *agentv1.Even
 // GuestConvertCapability matches GUEST_CONVERT_CAPABILITY in @ownship/core.
 const GuestConvertCapability = "guest_convert"
 
+// instanceID is fixed for the life of this process, so the gateway can tell a restart from a reconnect.
+var instanceID = func() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
+}()
+
 // GuestVMCapability matches GUEST_VM_CAPABILITY in @ownship/core.
 const GuestVMCapability = "guest_vm"
 
@@ -399,6 +408,7 @@ func hello(cfg config.Config, nodes []*agentv1.NodeInfo, templates []string, bri
 				ProxmoxVersion: pveVersion,
 				Engines:        engines,
 				Capabilities:   router.Capabilities,
+				InstanceId:     instanceID,
 				// Older control planes still read it.
 				DockerVersion: dockerVersion,
 			},

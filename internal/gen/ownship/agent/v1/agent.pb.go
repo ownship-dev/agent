@@ -514,6 +514,7 @@ type Command struct {
 	//	*Command_SetRootPassword
 	//	*Command_BalancerUpdate
 	//	*Command_TerraformRun
+	//	*Command_CancelDeploy
 	Payload       isCommand_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -840,6 +841,15 @@ func (x *Command) GetTerraformRun() *TerraformRun {
 	return nil
 }
 
+func (x *Command) GetCancelDeploy() *CancelDeploy {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_CancelDeploy); ok {
+			return x.CancelDeploy
+		}
+	}
+	return nil
+}
+
 type isCommand_Payload interface {
 	isCommand_Payload()
 }
@@ -971,6 +981,11 @@ type Command_TerraformRun struct {
 	TerraformRun *TerraformRun `protobuf:"bytes,42,opt,name=terraform_run,json=terraformRun,proto3,oneof"`
 }
 
+type Command_CancelDeploy struct {
+	// Only sent to agents announcing "deploy_cancel".
+	CancelDeploy *CancelDeploy `protobuf:"bytes,43,opt,name=cancel_deploy,json=cancelDeploy,proto3,oneof"`
+}
+
 func (*Command_Deploy) isCommand_Payload() {}
 
 func (*Command_Destroy) isCommand_Payload() {}
@@ -1031,6 +1046,54 @@ func (*Command_BalancerUpdate) isCommand_Payload() {}
 
 func (*Command_TerraformRun) isCommand_Payload() {}
 
+func (*Command_CancelDeploy) isCommand_Payload() {}
+
+// Stops a deploy that has not reached PHASE_STARTING; it then fails with code CANCELLED.
+// Ignored once the new container is starting, since a half-swapped workload is worse.
+type CancelDeploy struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeploymentId  string                 `protobuf:"bytes,1,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelDeploy) Reset() {
+	*x = CancelDeploy{}
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelDeploy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelDeploy) ProtoMessage() {}
+
+func (x *CancelDeploy) ProtoReflect() protoreflect.Message {
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelDeploy.ProtoReflect.Descriptor instead.
+func (*CancelDeploy) Descriptor() ([]byte, []int) {
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CancelDeploy) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
 // One terraform step on the machine. A plan saves its plan file there; the apply that approves it
 // names that plan and runs exactly it. "cleanup" removes the stack's working files.
 type TerraformRun struct {
@@ -1056,7 +1119,7 @@ type TerraformRun struct {
 
 func (x *TerraformRun) Reset() {
 	*x = TerraformRun{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1068,7 +1131,7 @@ func (x *TerraformRun) String() string {
 func (*TerraformRun) ProtoMessage() {}
 
 func (x *TerraformRun) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1081,7 +1144,7 @@ func (x *TerraformRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerraformRun.ProtoReflect.Descriptor instead.
 func (*TerraformRun) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{3}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *TerraformRun) GetRunId() string {
@@ -1168,7 +1231,7 @@ type TerraformBackend struct {
 
 func (x *TerraformBackend) Reset() {
 	*x = TerraformBackend{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1180,7 +1243,7 @@ func (x *TerraformBackend) String() string {
 func (*TerraformBackend) ProtoMessage() {}
 
 func (x *TerraformBackend) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1193,7 +1256,7 @@ func (x *TerraformBackend) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerraformBackend.ProtoReflect.Descriptor instead.
 func (*TerraformBackend) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{4}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *TerraformBackend) GetAddress() string {
@@ -1244,7 +1307,7 @@ type TerraformLog struct {
 
 func (x *TerraformLog) Reset() {
 	*x = TerraformLog{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1256,7 +1319,7 @@ func (x *TerraformLog) String() string {
 func (*TerraformLog) ProtoMessage() {}
 
 func (x *TerraformLog) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1269,7 +1332,7 @@ func (x *TerraformLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerraformLog.ProtoReflect.Descriptor instead.
 func (*TerraformLog) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{5}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *TerraformLog) GetRunId() string {
@@ -1319,7 +1382,7 @@ type TerraformChange struct {
 
 func (x *TerraformChange) Reset() {
 	*x = TerraformChange{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1331,7 +1394,7 @@ func (x *TerraformChange) String() string {
 func (*TerraformChange) ProtoMessage() {}
 
 func (x *TerraformChange) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1344,7 +1407,7 @@ func (x *TerraformChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerraformChange.ProtoReflect.Descriptor instead.
 func (*TerraformChange) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{6}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *TerraformChange) GetAddress() string {
@@ -1383,7 +1446,7 @@ type TerraformResult struct {
 
 func (x *TerraformResult) Reset() {
 	*x = TerraformResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1395,7 +1458,7 @@ func (x *TerraformResult) String() string {
 func (*TerraformResult) ProtoMessage() {}
 
 func (x *TerraformResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1408,7 +1471,7 @@ func (x *TerraformResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerraformResult.ProtoReflect.Descriptor instead.
 func (*TerraformResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{7}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *TerraformResult) GetRunId() string {
@@ -1481,7 +1544,7 @@ type BalancerUpdate struct {
 
 func (x *BalancerUpdate) Reset() {
 	*x = BalancerUpdate{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1493,7 +1556,7 @@ func (x *BalancerUpdate) String() string {
 func (*BalancerUpdate) ProtoMessage() {}
 
 func (x *BalancerUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1506,7 +1569,7 @@ func (x *BalancerUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BalancerUpdate.ProtoReflect.Descriptor instead.
 func (*BalancerUpdate) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{8}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *BalancerUpdate) GetProjectId() string {
@@ -1590,7 +1653,7 @@ type BalancerPeer struct {
 
 func (x *BalancerPeer) Reset() {
 	*x = BalancerPeer{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1602,7 +1665,7 @@ func (x *BalancerPeer) String() string {
 func (*BalancerPeer) ProtoMessage() {}
 
 func (x *BalancerPeer) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1615,7 +1678,7 @@ func (x *BalancerPeer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BalancerPeer.ProtoReflect.Descriptor instead.
 func (*BalancerPeer) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *BalancerPeer) GetUrl() string {
@@ -1659,7 +1722,7 @@ type VmImageSource struct {
 
 func (x *VmImageSource) Reset() {
 	*x = VmImageSource{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1671,7 +1734,7 @@ func (x *VmImageSource) String() string {
 func (*VmImageSource) ProtoMessage() {}
 
 func (x *VmImageSource) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1684,7 +1747,7 @@ func (x *VmImageSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmImageSource.ProtoReflect.Descriptor instead.
 func (*VmImageSource) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *VmImageSource) GetUrl() string {
@@ -1747,7 +1810,7 @@ type RhelSubscription struct {
 
 func (x *RhelSubscription) Reset() {
 	*x = RhelSubscription{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1759,7 +1822,7 @@ func (x *RhelSubscription) String() string {
 func (*RhelSubscription) ProtoMessage() {}
 
 func (x *RhelSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1772,7 +1835,7 @@ func (x *RhelSubscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RhelSubscription.ProtoReflect.Descriptor instead.
 func (*RhelSubscription) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RhelSubscription) GetOrgId() string {
@@ -1807,7 +1870,7 @@ type FetchVmImage struct {
 
 func (x *FetchVmImage) Reset() {
 	*x = FetchVmImage{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[12]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1819,7 +1882,7 @@ func (x *FetchVmImage) String() string {
 func (*FetchVmImage) ProtoMessage() {}
 
 func (x *FetchVmImage) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[12]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1832,7 +1895,7 @@ func (x *FetchVmImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchVmImage.ProtoReflect.Descriptor instead.
 func (*FetchVmImage) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{12}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *FetchVmImage) GetImageId() string {
@@ -1887,7 +1950,7 @@ type RemoveVmImage struct {
 
 func (x *RemoveVmImage) Reset() {
 	*x = RemoveVmImage{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[13]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1899,7 +1962,7 @@ func (x *RemoveVmImage) String() string {
 func (*RemoveVmImage) ProtoMessage() {}
 
 func (x *RemoveVmImage) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[13]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1912,7 +1975,7 @@ func (x *RemoveVmImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveVmImage.ProtoReflect.Descriptor instead.
 func (*RemoveVmImage) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RemoveVmImage) GetImageId() string {
@@ -1949,7 +2012,7 @@ type ConvertPrepare struct {
 
 func (x *ConvertPrepare) Reset() {
 	*x = ConvertPrepare{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[14]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1961,7 +2024,7 @@ func (x *ConvertPrepare) String() string {
 func (*ConvertPrepare) ProtoMessage() {}
 
 func (x *ConvertPrepare) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[14]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1974,7 +2037,7 @@ func (x *ConvertPrepare) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertPrepare.ProtoReflect.Descriptor instead.
 func (*ConvertPrepare) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ConvertPrepare) GetMigrationId() string {
@@ -2094,7 +2157,7 @@ type ConvertCommit struct {
 
 func (x *ConvertCommit) Reset() {
 	*x = ConvertCommit{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[15]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2106,7 +2169,7 @@ func (x *ConvertCommit) String() string {
 func (*ConvertCommit) ProtoMessage() {}
 
 func (x *ConvertCommit) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[15]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2119,7 +2182,7 @@ func (x *ConvertCommit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertCommit.ProtoReflect.Descriptor instead.
 func (*ConvertCommit) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{15}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ConvertCommit) GetMigrationId() string {
@@ -2148,7 +2211,7 @@ type ConvertRollback struct {
 
 func (x *ConvertRollback) Reset() {
 	*x = ConvertRollback{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[16]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2160,7 +2223,7 @@ func (x *ConvertRollback) String() string {
 func (*ConvertRollback) ProtoMessage() {}
 
 func (x *ConvertRollback) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[16]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2173,7 +2236,7 @@ func (x *ConvertRollback) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertRollback.ProtoReflect.Descriptor instead.
 func (*ConvertRollback) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{16}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ConvertRollback) GetMigrationId() string {
@@ -2201,7 +2264,7 @@ type Adopt struct {
 
 func (x *Adopt) Reset() {
 	*x = Adopt{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[17]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2213,7 +2276,7 @@ func (x *Adopt) String() string {
 func (*Adopt) ProtoMessage() {}
 
 func (x *Adopt) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[17]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2226,7 +2289,7 @@ func (x *Adopt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Adopt.ProtoReflect.Descriptor instead.
 func (*Adopt) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{17}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Adopt) GetWorkloads() []*AdoptedWorkload {
@@ -2247,7 +2310,7 @@ type Uninstall struct {
 
 func (x *Uninstall) Reset() {
 	*x = Uninstall{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[18]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2259,7 +2322,7 @@ func (x *Uninstall) String() string {
 func (*Uninstall) ProtoMessage() {}
 
 func (x *Uninstall) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[18]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2272,7 +2335,7 @@ func (x *Uninstall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Uninstall.ProtoReflect.Descriptor instead.
 func (*Uninstall) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{18}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Uninstall) GetWorkloadIds() []string {
@@ -2294,7 +2357,7 @@ type AdoptedWorkload struct {
 
 func (x *AdoptedWorkload) Reset() {
 	*x = AdoptedWorkload{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[19]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2306,7 +2369,7 @@ func (x *AdoptedWorkload) String() string {
 func (*AdoptedWorkload) ProtoMessage() {}
 
 func (x *AdoptedWorkload) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[19]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2319,7 +2382,7 @@ func (x *AdoptedWorkload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptedWorkload.ProtoReflect.Descriptor instead.
 func (*AdoptedWorkload) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{19}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AdoptedWorkload) GetWorkloadId() string {
@@ -2369,7 +2432,7 @@ type DbQuery struct {
 
 func (x *DbQuery) Reset() {
 	*x = DbQuery{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2381,7 +2444,7 @@ func (x *DbQuery) String() string {
 func (*DbQuery) ProtoMessage() {}
 
 func (x *DbQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2394,7 +2457,7 @@ func (x *DbQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbQuery.ProtoReflect.Descriptor instead.
 func (*DbQuery) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{20}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DbQuery) GetRequestId() string {
@@ -2486,7 +2549,7 @@ type DbStatement struct {
 
 func (x *DbStatement) Reset() {
 	*x = DbStatement{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[21]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2498,7 +2561,7 @@ func (x *DbStatement) String() string {
 func (*DbStatement) ProtoMessage() {}
 
 func (x *DbStatement) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[21]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2511,7 +2574,7 @@ func (x *DbStatement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbStatement.ProtoReflect.Descriptor instead.
 func (*DbStatement) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{21}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DbStatement) GetSql() string {
@@ -2546,7 +2609,7 @@ type DbValue struct {
 
 func (x *DbValue) Reset() {
 	*x = DbValue{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[22]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2558,7 +2621,7 @@ func (x *DbValue) String() string {
 func (*DbValue) ProtoMessage() {}
 
 func (x *DbValue) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[22]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2571,7 +2634,7 @@ func (x *DbValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbValue.ProtoReflect.Descriptor instead.
 func (*DbValue) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{22}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DbValue) GetNull() bool {
@@ -2603,7 +2666,7 @@ type ListVolumeFiles struct {
 
 func (x *ListVolumeFiles) Reset() {
 	*x = ListVolumeFiles{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[23]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2615,7 +2678,7 @@ func (x *ListVolumeFiles) String() string {
 func (*ListVolumeFiles) ProtoMessage() {}
 
 func (x *ListVolumeFiles) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[23]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2628,7 +2691,7 @@ func (x *ListVolumeFiles) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVolumeFiles.ProtoReflect.Descriptor instead.
 func (*ListVolumeFiles) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{23}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListVolumeFiles) GetRequestId() string {
@@ -2671,7 +2734,7 @@ type ReadVolumeFile struct {
 
 func (x *ReadVolumeFile) Reset() {
 	*x = ReadVolumeFile{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[24]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2683,7 +2746,7 @@ func (x *ReadVolumeFile) String() string {
 func (*ReadVolumeFile) ProtoMessage() {}
 
 func (x *ReadVolumeFile) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[24]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2696,7 +2759,7 @@ func (x *ReadVolumeFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadVolumeFile.ProtoReflect.Descriptor instead.
 func (*ReadVolumeFile) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{24}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ReadVolumeFile) GetRequestId() string {
@@ -2749,7 +2812,7 @@ type S3Target struct {
 
 func (x *S3Target) Reset() {
 	*x = S3Target{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[25]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2761,7 +2824,7 @@ func (x *S3Target) String() string {
 func (*S3Target) ProtoMessage() {}
 
 func (x *S3Target) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[25]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2774,7 +2837,7 @@ func (x *S3Target) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use S3Target.ProtoReflect.Descriptor instead.
 func (*S3Target) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{25}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *S3Target) GetEndpoint() string {
@@ -2845,7 +2908,7 @@ type ServiceDump struct {
 
 func (x *ServiceDump) Reset() {
 	*x = ServiceDump{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[26]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2857,7 +2920,7 @@ func (x *ServiceDump) String() string {
 func (*ServiceDump) ProtoMessage() {}
 
 func (x *ServiceDump) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[26]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2870,7 +2933,7 @@ func (x *ServiceDump) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceDump.ProtoReflect.Descriptor instead.
 func (*ServiceDump) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{26}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ServiceDump) GetEngine() string {
@@ -2906,7 +2969,7 @@ type Backup struct {
 
 func (x *Backup) Reset() {
 	*x = Backup{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[27]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2918,7 +2981,7 @@ func (x *Backup) String() string {
 func (*Backup) ProtoMessage() {}
 
 func (x *Backup) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[27]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2931,7 +2994,7 @@ func (x *Backup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Backup.ProtoReflect.Descriptor instead.
 func (*Backup) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{27}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Backup) GetBackupId() string {
@@ -3002,7 +3065,7 @@ type RestoreBackup struct {
 
 func (x *RestoreBackup) Reset() {
 	*x = RestoreBackup{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[28]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3014,7 +3077,7 @@ func (x *RestoreBackup) String() string {
 func (*RestoreBackup) ProtoMessage() {}
 
 func (x *RestoreBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[28]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3027,7 +3090,7 @@ func (x *RestoreBackup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreBackup.ProtoReflect.Descriptor instead.
 func (*RestoreBackup) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{28}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RestoreBackup) GetBackupId() string {
@@ -3091,7 +3154,7 @@ type DeleteBackup struct {
 
 func (x *DeleteBackup) Reset() {
 	*x = DeleteBackup{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[29]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3103,7 +3166,7 @@ func (x *DeleteBackup) String() string {
 func (*DeleteBackup) ProtoMessage() {}
 
 func (x *DeleteBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[29]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3116,7 +3179,7 @@ func (x *DeleteBackup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBackup.ProtoReflect.Descriptor instead.
 func (*DeleteBackup) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{29}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DeleteBackup) GetBackupId() string {
@@ -3149,7 +3212,7 @@ type DiskUsage struct {
 
 func (x *DiskUsage) Reset() {
 	*x = DiskUsage{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[30]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3161,7 +3224,7 @@ func (x *DiskUsage) String() string {
 func (*DiskUsage) ProtoMessage() {}
 
 func (x *DiskUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[30]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3174,7 +3237,7 @@ func (x *DiskUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiskUsage.ProtoReflect.Descriptor instead.
 func (*DiskUsage) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{30}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{31}
 }
 
 // Reclaims unused images and build cache. NEVER touches volumes.
@@ -3186,7 +3249,7 @@ type Prune struct {
 
 func (x *Prune) Reset() {
 	*x = Prune{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[31]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3198,7 +3261,7 @@ func (x *Prune) String() string {
 func (*Prune) ProtoMessage() {}
 
 func (x *Prune) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[31]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3211,7 +3274,7 @@ func (x *Prune) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Prune.ProtoReflect.Descriptor instead.
 func (*Prune) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{31}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{32}
 }
 
 // Asks whether a newer image exists for this workload's tag: the agent reads
@@ -3228,7 +3291,7 @@ type CheckImageUpdate struct {
 
 func (x *CheckImageUpdate) Reset() {
 	*x = CheckImageUpdate{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[32]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3240,7 +3303,7 @@ func (x *CheckImageUpdate) String() string {
 func (*CheckImageUpdate) ProtoMessage() {}
 
 func (x *CheckImageUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[32]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3253,7 +3316,7 @@ func (x *CheckImageUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckImageUpdate.ProtoReflect.Descriptor instead.
 func (*CheckImageUpdate) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{32}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *CheckImageUpdate) GetProjectId() string {
@@ -3287,7 +3350,7 @@ type RequestState struct {
 
 func (x *RequestState) Reset() {
 	*x = RequestState{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[33]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3299,7 +3362,7 @@ func (x *RequestState) String() string {
 func (*RequestState) ProtoMessage() {}
 
 func (x *RequestState) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[33]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3312,7 +3375,7 @@ func (x *RequestState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestState.ProtoReflect.Descriptor instead.
 func (*RequestState) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{33}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{34}
 }
 
 type Sleep struct {
@@ -3327,7 +3390,7 @@ type Sleep struct {
 
 func (x *Sleep) Reset() {
 	*x = Sleep{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[34]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3339,7 +3402,7 @@ func (x *Sleep) String() string {
 func (*Sleep) ProtoMessage() {}
 
 func (x *Sleep) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[34]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3352,7 +3415,7 @@ func (x *Sleep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sleep.ProtoReflect.Descriptor instead.
 func (*Sleep) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{34}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *Sleep) GetProjectId() string {
@@ -3382,7 +3445,7 @@ type WakerConfig struct {
 
 func (x *WakerConfig) Reset() {
 	*x = WakerConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[35]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3394,7 +3457,7 @@ func (x *WakerConfig) String() string {
 func (*WakerConfig) ProtoMessage() {}
 
 func (x *WakerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[35]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3407,7 +3470,7 @@ func (x *WakerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WakerConfig.ProtoReflect.Descriptor instead.
 func (*WakerConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{35}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *WakerConfig) GetEnabled() bool {
@@ -3440,7 +3503,7 @@ type Wake struct {
 
 func (x *Wake) Reset() {
 	*x = Wake{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[36]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3452,7 +3515,7 @@ func (x *Wake) String() string {
 func (*Wake) ProtoMessage() {}
 
 func (x *Wake) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[36]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3465,7 +3528,7 @@ func (x *Wake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Wake.ProtoReflect.Descriptor instead.
 func (*Wake) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{36}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *Wake) GetProjectId() string {
@@ -3487,7 +3550,7 @@ type SetRootPassword struct {
 
 func (x *SetRootPassword) Reset() {
 	*x = SetRootPassword{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[37]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3499,7 +3562,7 @@ func (x *SetRootPassword) String() string {
 func (*SetRootPassword) ProtoMessage() {}
 
 func (x *SetRootPassword) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[37]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3512,7 +3575,7 @@ func (x *SetRootPassword) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRootPassword.ProtoReflect.Descriptor instead.
 func (*SetRootPassword) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{37}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SetRootPassword) GetProjectId() string {
@@ -3547,7 +3610,7 @@ type RootPasswordResult struct {
 
 func (x *RootPasswordResult) Reset() {
 	*x = RootPasswordResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[38]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3559,7 +3622,7 @@ func (x *RootPasswordResult) String() string {
 func (*RootPasswordResult) ProtoMessage() {}
 
 func (x *RootPasswordResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[38]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3572,7 +3635,7 @@ func (x *RootPasswordResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RootPasswordResult.ProtoReflect.Descriptor instead.
 func (*RootPasswordResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{38}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RootPasswordResult) GetRequestId() string {
@@ -3602,7 +3665,7 @@ type RunCommand struct {
 
 func (x *RunCommand) Reset() {
 	*x = RunCommand{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[39]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3614,7 +3677,7 @@ func (x *RunCommand) String() string {
 func (*RunCommand) ProtoMessage() {}
 
 func (x *RunCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[39]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3627,7 +3690,7 @@ func (x *RunCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunCommand.ProtoReflect.Descriptor instead.
 func (*RunCommand) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{39}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *RunCommand) GetRunId() string {
@@ -3683,7 +3746,7 @@ type TerminalInput struct {
 
 func (x *TerminalInput) Reset() {
 	*x = TerminalInput{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[40]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3695,7 +3758,7 @@ func (x *TerminalInput) String() string {
 func (*TerminalInput) ProtoMessage() {}
 
 func (x *TerminalInput) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[40]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3708,7 +3771,7 @@ func (x *TerminalInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalInput.ProtoReflect.Descriptor instead.
 func (*TerminalInput) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{40}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *TerminalInput) GetSessionId() string {
@@ -3788,7 +3851,7 @@ type TerminalExec struct {
 
 func (x *TerminalExec) Reset() {
 	*x = TerminalExec{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[41]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3800,7 +3863,7 @@ func (x *TerminalExec) String() string {
 func (*TerminalExec) ProtoMessage() {}
 
 func (x *TerminalExec) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[41]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3813,7 +3876,7 @@ func (x *TerminalExec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalExec.ProtoReflect.Descriptor instead.
 func (*TerminalExec) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{41}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *TerminalExec) GetServiceId() string {
@@ -3929,7 +3992,7 @@ type Deploy struct {
 
 func (x *Deploy) Reset() {
 	*x = Deploy{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[42]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3941,7 +4004,7 @@ func (x *Deploy) String() string {
 func (*Deploy) ProtoMessage() {}
 
 func (x *Deploy) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[42]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3954,7 +4017,7 @@ func (x *Deploy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Deploy.ProtoReflect.Descriptor instead.
 func (*Deploy) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{42}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *Deploy) GetDeploymentId() string {
@@ -4245,7 +4308,7 @@ type VmImage struct {
 
 func (x *VmImage) Reset() {
 	*x = VmImage{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[43]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4257,7 +4320,7 @@ func (x *VmImage) String() string {
 func (*VmImage) ProtoMessage() {}
 
 func (x *VmImage) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[43]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4270,7 +4333,7 @@ func (x *VmImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmImage.ProtoReflect.Descriptor instead.
 func (*VmImage) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{43}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *VmImage) GetId() string {
@@ -4351,7 +4414,7 @@ type VmImageFetchStatus struct {
 
 func (x *VmImageFetchStatus) Reset() {
 	*x = VmImageFetchStatus{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[44]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4363,7 +4426,7 @@ func (x *VmImageFetchStatus) String() string {
 func (*VmImageFetchStatus) ProtoMessage() {}
 
 func (x *VmImageFetchStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[44]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4376,7 +4439,7 @@ func (x *VmImageFetchStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmImageFetchStatus.ProtoReflect.Descriptor instead.
 func (*VmImageFetchStatus) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{44}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *VmImageFetchStatus) GetImageId() string {
@@ -4426,7 +4489,7 @@ type ComposeConfig struct {
 
 func (x *ComposeConfig) Reset() {
 	*x = ComposeConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[45]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4438,7 +4501,7 @@ func (x *ComposeConfig) String() string {
 func (*ComposeConfig) ProtoMessage() {}
 
 func (x *ComposeConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[45]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4451,7 +4514,7 @@ func (x *ComposeConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComposeConfig.ProtoReflect.Descriptor instead.
 func (*ComposeConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{45}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ComposeConfig) GetPath() string {
@@ -4489,7 +4552,7 @@ type LanTarget struct {
 
 func (x *LanTarget) Reset() {
 	*x = LanTarget{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[46]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4501,7 +4564,7 @@ func (x *LanTarget) String() string {
 func (*LanTarget) ProtoMessage() {}
 
 func (x *LanTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[46]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4514,7 +4577,7 @@ func (x *LanTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LanTarget.ProtoReflect.Descriptor instead.
 func (*LanTarget) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{46}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *LanTarget) GetHostnames() []string {
@@ -4549,7 +4612,7 @@ type TailscaleTarget struct {
 
 func (x *TailscaleTarget) Reset() {
 	*x = TailscaleTarget{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[47]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4561,7 +4624,7 @@ func (x *TailscaleTarget) String() string {
 func (*TailscaleTarget) ProtoMessage() {}
 
 func (x *TailscaleTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[47]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4574,7 +4637,7 @@ func (x *TailscaleTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TailscaleTarget.ProtoReflect.Descriptor instead.
 func (*TailscaleTarget) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{47}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *TailscaleTarget) GetHostname() string {
@@ -4602,7 +4665,7 @@ type DeployHooks struct {
 
 func (x *DeployHooks) Reset() {
 	*x = DeployHooks{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[48]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4614,7 +4677,7 @@ func (x *DeployHooks) String() string {
 func (*DeployHooks) ProtoMessage() {}
 
 func (x *DeployHooks) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[48]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4627,7 +4690,7 @@ func (x *DeployHooks) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeployHooks.ProtoReflect.Descriptor instead.
 func (*DeployHooks) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{48}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DeployHooks) GetPreDeploy() string {
@@ -4667,7 +4730,7 @@ type NetworkConfig struct {
 
 func (x *NetworkConfig) Reset() {
 	*x = NetworkConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[49]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4679,7 +4742,7 @@ func (x *NetworkConfig) String() string {
 func (*NetworkConfig) ProtoMessage() {}
 
 func (x *NetworkConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[49]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4692,7 +4755,7 @@ func (x *NetworkConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkConfig.ProtoReflect.Descriptor instead.
 func (*NetworkConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{49}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *NetworkConfig) GetMode() string {
@@ -4744,7 +4807,7 @@ type RestoreHint struct {
 
 func (x *RestoreHint) Reset() {
 	*x = RestoreHint{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[50]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4756,7 +4819,7 @@ func (x *RestoreHint) String() string {
 func (*RestoreHint) ProtoMessage() {}
 
 func (x *RestoreHint) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[50]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4769,7 +4832,7 @@ func (x *RestoreHint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreHint.ProtoReflect.Descriptor instead.
 func (*RestoreHint) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{50}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *RestoreHint) GetVolumeName() string {
@@ -4810,7 +4873,7 @@ type BasicAuth struct {
 
 func (x *BasicAuth) Reset() {
 	*x = BasicAuth{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[51]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4822,7 +4885,7 @@ func (x *BasicAuth) String() string {
 func (*BasicAuth) ProtoMessage() {}
 
 func (x *BasicAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[51]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4835,7 +4898,7 @@ func (x *BasicAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BasicAuth.ProtoReflect.Descriptor instead.
 func (*BasicAuth) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{51}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *BasicAuth) GetUser() string {
@@ -4863,7 +4926,7 @@ type RegistryAuth struct {
 
 func (x *RegistryAuth) Reset() {
 	*x = RegistryAuth{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[52]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4875,7 +4938,7 @@ func (x *RegistryAuth) String() string {
 func (*RegistryAuth) ProtoMessage() {}
 
 func (x *RegistryAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[52]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4888,7 +4951,7 @@ func (x *RegistryAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegistryAuth.ProtoReflect.Descriptor instead.
 func (*RegistryAuth) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{52}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *RegistryAuth) GetHost() string {
@@ -4926,7 +4989,7 @@ type ProjectLink struct {
 
 func (x *ProjectLink) Reset() {
 	*x = ProjectLink{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[53]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4938,7 +5001,7 @@ func (x *ProjectLink) String() string {
 func (*ProjectLink) ProtoMessage() {}
 
 func (x *ProjectLink) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[53]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4951,7 +5014,7 @@ func (x *ProjectLink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectLink.ProtoReflect.Descriptor instead.
 func (*ProjectLink) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{53}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ProjectLink) GetEnvKey() string {
@@ -4986,7 +5049,7 @@ type VolumeMount struct {
 
 func (x *VolumeMount) Reset() {
 	*x = VolumeMount{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[54]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4998,7 +5061,7 @@ func (x *VolumeMount) String() string {
 func (*VolumeMount) ProtoMessage() {}
 
 func (x *VolumeMount) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[54]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5011,7 +5074,7 @@ func (x *VolumeMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeMount.ProtoReflect.Descriptor instead.
 func (*VolumeMount) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{54}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *VolumeMount) GetName() string {
@@ -5047,7 +5110,7 @@ type HealthcheckConfig struct {
 
 func (x *HealthcheckConfig) Reset() {
 	*x = HealthcheckConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[55]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5059,7 +5122,7 @@ func (x *HealthcheckConfig) String() string {
 func (*HealthcheckConfig) ProtoMessage() {}
 
 func (x *HealthcheckConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[55]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5072,7 +5135,7 @@ func (x *HealthcheckConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthcheckConfig.ProtoReflect.Descriptor instead.
 func (*HealthcheckConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{55}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *HealthcheckConfig) GetEnabled() bool {
@@ -5106,7 +5169,7 @@ type CacheConfig struct {
 
 func (x *CacheConfig) Reset() {
 	*x = CacheConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[56]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5118,7 +5181,7 @@ func (x *CacheConfig) String() string {
 func (*CacheConfig) ProtoMessage() {}
 
 func (x *CacheConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[56]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5131,7 +5194,7 @@ func (x *CacheConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CacheConfig.ProtoReflect.Descriptor instead.
 func (*CacheConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{56}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *CacheConfig) GetEnabled() bool {
@@ -5156,7 +5219,7 @@ type Destroy struct {
 
 func (x *Destroy) Reset() {
 	*x = Destroy{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[57]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5168,7 +5231,7 @@ func (x *Destroy) String() string {
 func (*Destroy) ProtoMessage() {}
 
 func (x *Destroy) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[57]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5181,7 +5244,7 @@ func (x *Destroy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Destroy.ProtoReflect.Descriptor instead.
 func (*Destroy) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{57}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *Destroy) GetProjectId() string {
@@ -5235,7 +5298,7 @@ type RouteUpdate struct {
 
 func (x *RouteUpdate) Reset() {
 	*x = RouteUpdate{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[58]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5247,7 +5310,7 @@ func (x *RouteUpdate) String() string {
 func (*RouteUpdate) ProtoMessage() {}
 
 func (x *RouteUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[58]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5260,7 +5323,7 @@ func (x *RouteUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteUpdate.ProtoReflect.Descriptor instead.
 func (*RouteUpdate) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{58}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *RouteUpdate) GetProjectId() string {
@@ -5310,7 +5373,7 @@ type NetworkUpdate struct {
 
 func (x *NetworkUpdate) Reset() {
 	*x = NetworkUpdate{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[59]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5322,7 +5385,7 @@ func (x *NetworkUpdate) String() string {
 func (*NetworkUpdate) ProtoMessage() {}
 
 func (x *NetworkUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[59]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5335,7 +5398,7 @@ func (x *NetworkUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkUpdate.ProtoReflect.Descriptor instead.
 func (*NetworkUpdate) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{59}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *NetworkUpdate) GetWorkloadId() string {
@@ -5367,7 +5430,7 @@ type AgentUpdate struct {
 
 func (x *AgentUpdate) Reset() {
 	*x = AgentUpdate{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[60]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5379,7 +5442,7 @@ func (x *AgentUpdate) String() string {
 func (*AgentUpdate) ProtoMessage() {}
 
 func (x *AgentUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[60]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5392,7 +5455,7 @@ func (x *AgentUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentUpdate.ProtoReflect.Descriptor instead.
 func (*AgentUpdate) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{60}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *AgentUpdate) GetVersion() string {
@@ -5458,7 +5521,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[61]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5470,7 +5533,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[61]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5483,7 +5546,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{61}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *Event) GetTraceContext() string {
@@ -5928,7 +5991,7 @@ type AppHealth struct {
 
 func (x *AppHealth) Reset() {
 	*x = AppHealth{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[62]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5940,7 +6003,7 @@ func (x *AppHealth) String() string {
 func (*AppHealth) ProtoMessage() {}
 
 func (x *AppHealth) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[62]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5953,7 +6016,7 @@ func (x *AppHealth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppHealth.ProtoReflect.Descriptor instead.
 func (*AppHealth) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{62}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *AppHealth) GetProjectId() string {
@@ -6014,7 +6077,7 @@ type ConvertResult struct {
 
 func (x *ConvertResult) Reset() {
 	*x = ConvertResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[63]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6026,7 +6089,7 @@ func (x *ConvertResult) String() string {
 func (*ConvertResult) ProtoMessage() {}
 
 func (x *ConvertResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[63]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6039,7 +6102,7 @@ func (x *ConvertResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertResult.ProtoReflect.Descriptor instead.
 func (*ConvertResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{63}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ConvertResult) GetMigrationId() string {
@@ -6100,7 +6163,7 @@ type DbQueryResult struct {
 
 func (x *DbQueryResult) Reset() {
 	*x = DbQueryResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[64]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6112,7 +6175,7 @@ func (x *DbQueryResult) String() string {
 func (*DbQueryResult) ProtoMessage() {}
 
 func (x *DbQueryResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[64]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6125,7 +6188,7 @@ func (x *DbQueryResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbQueryResult.ProtoReflect.Descriptor instead.
 func (*DbQueryResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{64}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *DbQueryResult) GetRequestId() string {
@@ -6179,7 +6242,7 @@ type DbResultSet struct {
 
 func (x *DbResultSet) Reset() {
 	*x = DbResultSet{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[65]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6191,7 +6254,7 @@ func (x *DbResultSet) String() string {
 func (*DbResultSet) ProtoMessage() {}
 
 func (x *DbResultSet) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[65]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6204,7 +6267,7 @@ func (x *DbResultSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbResultSet.ProtoReflect.Descriptor instead.
 func (*DbResultSet) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{65}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *DbResultSet) GetColumns() []*DbColumn {
@@ -6259,7 +6322,7 @@ type DbColumn struct {
 
 func (x *DbColumn) Reset() {
 	*x = DbColumn{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[66]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6271,7 +6334,7 @@ func (x *DbColumn) String() string {
 func (*DbColumn) ProtoMessage() {}
 
 func (x *DbColumn) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[66]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6284,7 +6347,7 @@ func (x *DbColumn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbColumn.ProtoReflect.Descriptor instead.
 func (*DbColumn) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{66}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *DbColumn) GetName() string {
@@ -6310,7 +6373,7 @@ type DbRow struct {
 
 func (x *DbRow) Reset() {
 	*x = DbRow{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[67]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6322,7 +6385,7 @@ func (x *DbRow) String() string {
 func (*DbRow) ProtoMessage() {}
 
 func (x *DbRow) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[67]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6335,7 +6398,7 @@ func (x *DbRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbRow.ProtoReflect.Descriptor instead.
 func (*DbRow) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{67}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *DbRow) GetCells() []*DbCell {
@@ -6358,7 +6421,7 @@ type DbCell struct {
 
 func (x *DbCell) Reset() {
 	*x = DbCell{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[68]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6370,7 +6433,7 @@ func (x *DbCell) String() string {
 func (*DbCell) ProtoMessage() {}
 
 func (x *DbCell) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[68]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6383,7 +6446,7 @@ func (x *DbCell) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DbCell.ProtoReflect.Descriptor instead.
 func (*DbCell) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{68}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *DbCell) GetNull() bool {
@@ -6430,7 +6493,7 @@ type HardwareReport struct {
 
 func (x *HardwareReport) Reset() {
 	*x = HardwareReport{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[69]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6442,7 +6505,7 @@ func (x *HardwareReport) String() string {
 func (*HardwareReport) ProtoMessage() {}
 
 func (x *HardwareReport) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[69]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6455,7 +6518,7 @@ func (x *HardwareReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HardwareReport.ProtoReflect.Descriptor instead.
 func (*HardwareReport) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{69}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *HardwareReport) GetNode() string {
@@ -6509,7 +6572,7 @@ type DiskHealth struct {
 
 func (x *DiskHealth) Reset() {
 	*x = DiskHealth{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[70]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6521,7 +6584,7 @@ func (x *DiskHealth) String() string {
 func (*DiskHealth) ProtoMessage() {}
 
 func (x *DiskHealth) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[70]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6534,7 +6597,7 @@ func (x *DiskHealth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiskHealth.ProtoReflect.Descriptor instead.
 func (*DiskHealth) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{70}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *DiskHealth) GetDevice() string {
@@ -6597,7 +6660,7 @@ type Temperature struct {
 
 func (x *Temperature) Reset() {
 	*x = Temperature{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[71]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6609,7 +6672,7 @@ func (x *Temperature) String() string {
 func (*Temperature) ProtoMessage() {}
 
 func (x *Temperature) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[71]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6622,7 +6685,7 @@ func (x *Temperature) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Temperature.ProtoReflect.Descriptor instead.
 func (*Temperature) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{71}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *Temperature) GetSensor() string {
@@ -6660,7 +6723,7 @@ type UpsStatus struct {
 
 func (x *UpsStatus) Reset() {
 	*x = UpsStatus{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[72]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6672,7 +6735,7 @@ func (x *UpsStatus) String() string {
 func (*UpsStatus) ProtoMessage() {}
 
 func (x *UpsStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[72]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6685,7 +6748,7 @@ func (x *UpsStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsStatus.ProtoReflect.Descriptor instead.
 func (*UpsStatus) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{72}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *UpsStatus) GetName() string {
@@ -6735,7 +6798,7 @@ type VolumeFileEntry struct {
 
 func (x *VolumeFileEntry) Reset() {
 	*x = VolumeFileEntry{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[73]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6747,7 +6810,7 @@ func (x *VolumeFileEntry) String() string {
 func (*VolumeFileEntry) ProtoMessage() {}
 
 func (x *VolumeFileEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[73]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6760,7 +6823,7 @@ func (x *VolumeFileEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeFileEntry.ProtoReflect.Descriptor instead.
 func (*VolumeFileEntry) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{73}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *VolumeFileEntry) GetName() string {
@@ -6802,7 +6865,7 @@ type VolumeFileList struct {
 
 func (x *VolumeFileList) Reset() {
 	*x = VolumeFileList{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[74]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6814,7 +6877,7 @@ func (x *VolumeFileList) String() string {
 func (*VolumeFileList) ProtoMessage() {}
 
 func (x *VolumeFileList) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[74]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6827,7 +6890,7 @@ func (x *VolumeFileList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeFileList.ProtoReflect.Descriptor instead.
 func (*VolumeFileList) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{74}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *VolumeFileList) GetRequestId() string {
@@ -6873,7 +6936,7 @@ type RelayRequest struct {
 
 func (x *RelayRequest) Reset() {
 	*x = RelayRequest{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[75]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6885,7 +6948,7 @@ func (x *RelayRequest) String() string {
 func (*RelayRequest) ProtoMessage() {}
 
 func (x *RelayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[75]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6898,7 +6961,7 @@ func (x *RelayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelayRequest.ProtoReflect.Descriptor instead.
 func (*RelayRequest) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{75}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *RelayRequest) GetSessionId() string {
@@ -6970,7 +7033,7 @@ type RelayHead struct {
 
 func (x *RelayHead) Reset() {
 	*x = RelayHead{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[76]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6982,7 +7045,7 @@ func (x *RelayHead) String() string {
 func (*RelayHead) ProtoMessage() {}
 
 func (x *RelayHead) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[76]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6995,7 +7058,7 @@ func (x *RelayHead) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelayHead.ProtoReflect.Descriptor instead.
 func (*RelayHead) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{76}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *RelayHead) GetStatus() uint32 {
@@ -7036,7 +7099,7 @@ type RelayHeader struct {
 
 func (x *RelayHeader) Reset() {
 	*x = RelayHeader{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7048,7 +7111,7 @@ func (x *RelayHeader) String() string {
 func (*RelayHeader) ProtoMessage() {}
 
 func (x *RelayHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7061,7 +7124,7 @@ func (x *RelayHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelayHeader.ProtoReflect.Descriptor instead.
 func (*RelayHeader) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{77}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *RelayHeader) GetName() string {
@@ -7095,7 +7158,7 @@ type RelayResponse struct {
 
 func (x *RelayResponse) Reset() {
 	*x = RelayResponse{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7107,7 +7170,7 @@ func (x *RelayResponse) String() string {
 func (*RelayResponse) ProtoMessage() {}
 
 func (x *RelayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7120,7 +7183,7 @@ func (x *RelayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelayResponse.ProtoReflect.Descriptor instead.
 func (*RelayResponse) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{78}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *RelayResponse) GetSessionId() string {
@@ -7187,7 +7250,7 @@ type VolumeFileChunk struct {
 
 func (x *VolumeFileChunk) Reset() {
 	*x = VolumeFileChunk{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7199,7 +7262,7 @@ func (x *VolumeFileChunk) String() string {
 func (*VolumeFileChunk) ProtoMessage() {}
 
 func (x *VolumeFileChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7212,7 +7275,7 @@ func (x *VolumeFileChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeFileChunk.ProtoReflect.Descriptor instead.
 func (*VolumeFileChunk) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{79}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *VolumeFileChunk) GetRequestId() string {
@@ -7265,7 +7328,7 @@ type BackupResult struct {
 
 func (x *BackupResult) Reset() {
 	*x = BackupResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7277,7 +7340,7 @@ func (x *BackupResult) String() string {
 func (*BackupResult) ProtoMessage() {}
 
 func (x *BackupResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7290,7 +7353,7 @@ func (x *BackupResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackupResult.ProtoReflect.Descriptor instead.
 func (*BackupResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{80}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *BackupResult) GetBackupId() string {
@@ -7342,7 +7405,7 @@ type DiskUsageReport struct {
 
 func (x *DiskUsageReport) Reset() {
 	*x = DiskUsageReport{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7354,7 +7417,7 @@ func (x *DiskUsageReport) String() string {
 func (*DiskUsageReport) ProtoMessage() {}
 
 func (x *DiskUsageReport) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7367,7 +7430,7 @@ func (x *DiskUsageReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiskUsageReport.ProtoReflect.Descriptor instead.
 func (*DiskUsageReport) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{81}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *DiskUsageReport) GetImagesBytes() uint64 {
@@ -7423,7 +7486,7 @@ type VolumeUsage struct {
 
 func (x *VolumeUsage) Reset() {
 	*x = VolumeUsage{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7435,7 +7498,7 @@ func (x *VolumeUsage) String() string {
 func (*VolumeUsage) ProtoMessage() {}
 
 func (x *VolumeUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7448,7 +7511,7 @@ func (x *VolumeUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeUsage.ProtoReflect.Descriptor instead.
 func (*VolumeUsage) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{82}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *VolumeUsage) GetWorkloadId() string {
@@ -7484,7 +7547,7 @@ type ImageUpdateStatus struct {
 
 func (x *ImageUpdateStatus) Reset() {
 	*x = ImageUpdateStatus{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7496,7 +7559,7 @@ func (x *ImageUpdateStatus) String() string {
 func (*ImageUpdateStatus) ProtoMessage() {}
 
 func (x *ImageUpdateStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7509,7 +7572,7 @@ func (x *ImageUpdateStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageUpdateStatus.ProtoReflect.Descriptor instead.
 func (*ImageUpdateStatus) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{83}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *ImageUpdateStatus) GetProjectId() string {
@@ -7549,7 +7612,7 @@ type RuntimeLogChunk struct {
 
 func (x *RuntimeLogChunk) Reset() {
 	*x = RuntimeLogChunk{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7561,7 +7624,7 @@ func (x *RuntimeLogChunk) String() string {
 func (*RuntimeLogChunk) ProtoMessage() {}
 
 func (x *RuntimeLogChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7574,7 +7637,7 @@ func (x *RuntimeLogChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeLogChunk.ProtoReflect.Descriptor instead.
 func (*RuntimeLogChunk) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{84}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *RuntimeLogChunk) GetProjectId() string {
@@ -7628,7 +7691,7 @@ type Metrics struct {
 
 func (x *Metrics) Reset() {
 	*x = Metrics{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7640,7 +7703,7 @@ func (x *Metrics) String() string {
 func (*Metrics) ProtoMessage() {}
 
 func (x *Metrics) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7653,7 +7716,7 @@ func (x *Metrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Metrics.ProtoReflect.Descriptor instead.
 func (*Metrics) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{85}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *Metrics) GetSamples() []*ProjectMetrics {
@@ -7680,7 +7743,7 @@ type ProjectMetrics struct {
 
 func (x *ProjectMetrics) Reset() {
 	*x = ProjectMetrics{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7692,7 +7755,7 @@ func (x *ProjectMetrics) String() string {
 func (*ProjectMetrics) ProtoMessage() {}
 
 func (x *ProjectMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7705,7 +7768,7 @@ func (x *ProjectMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectMetrics.ProtoReflect.Descriptor instead.
 func (*ProjectMetrics) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{86}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ProjectMetrics) GetProjectId() string {
@@ -7774,7 +7837,7 @@ type SleepStateChanged struct {
 
 func (x *SleepStateChanged) Reset() {
 	*x = SleepStateChanged{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7786,7 +7849,7 @@ func (x *SleepStateChanged) String() string {
 func (*SleepStateChanged) ProtoMessage() {}
 
 func (x *SleepStateChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7799,7 +7862,7 @@ func (x *SleepStateChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SleepStateChanged.ProtoReflect.Descriptor instead.
 func (*SleepStateChanged) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{87}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *SleepStateChanged) GetProjectId() string {
@@ -7826,7 +7889,7 @@ type CommandResult struct {
 
 func (x *CommandResult) Reset() {
 	*x = CommandResult{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7838,7 +7901,7 @@ func (x *CommandResult) String() string {
 func (*CommandResult) ProtoMessage() {}
 
 func (x *CommandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7851,7 +7914,7 @@ func (x *CommandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandResult.ProtoReflect.Descriptor instead.
 func (*CommandResult) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{88}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *CommandResult) GetRunId() string {
@@ -7879,7 +7942,7 @@ type TerminalOutput struct {
 
 func (x *TerminalOutput) Reset() {
 	*x = TerminalOutput{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7891,7 +7954,7 @@ func (x *TerminalOutput) String() string {
 func (*TerminalOutput) ProtoMessage() {}
 
 func (x *TerminalOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7904,7 +7967,7 @@ func (x *TerminalOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalOutput.ProtoReflect.Descriptor instead.
 func (*TerminalOutput) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{89}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *TerminalOutput) GetSessionId() string {
@@ -7957,13 +8020,15 @@ type Hello struct {
 	VmBlockedReason string     `protobuf:"bytes,13,opt,name=vm_blocked_reason,json=vmBlockedReason,proto3" json:"vm_blocked_reason,omitempty"`
 	// Why VM_IMAGE_DIR could not be read; VMs still work from the catalogue.
 	VmImageDirError string `protobuf:"bytes,14,opt,name=vm_image_dir_error,json=vmImageDirError,proto3" json:"vm_image_dir_error,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Random per agent process: a new one means the agent restarted and lost its in-flight work.
+	InstanceId    string `protobuf:"bytes,15,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Hello) Reset() {
 	*x = Hello{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7975,7 +8040,7 @@ func (x *Hello) String() string {
 func (*Hello) ProtoMessage() {}
 
 func (x *Hello) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7988,7 +8053,7 @@ func (x *Hello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hello.ProtoReflect.Descriptor instead.
 func (*Hello) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{90}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *Hello) GetAgent() *AgentInfo {
@@ -8090,6 +8155,13 @@ func (x *Hello) GetVmImageDirError() string {
 	return ""
 }
 
+func (x *Hello) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
 type EngineInfo struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Kind    ContainerEngine        `protobuf:"varint,1,opt,name=kind,proto3,enum=ownship.agent.v1.ContainerEngine" json:"kind,omitempty"`
@@ -8104,7 +8176,7 @@ type EngineInfo struct {
 
 func (x *EngineInfo) Reset() {
 	*x = EngineInfo{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8116,7 +8188,7 @@ func (x *EngineInfo) String() string {
 func (*EngineInfo) ProtoMessage() {}
 
 func (x *EngineInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8129,7 +8201,7 @@ func (x *EngineInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EngineInfo.ProtoReflect.Descriptor instead.
 func (*EngineInfo) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{91}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *EngineInfo) GetKind() ContainerEngine {
@@ -8175,7 +8247,7 @@ type Gpu struct {
 
 func (x *Gpu) Reset() {
 	*x = Gpu{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8187,7 +8259,7 @@ func (x *Gpu) String() string {
 func (*Gpu) ProtoMessage() {}
 
 func (x *Gpu) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8200,7 +8272,7 @@ func (x *Gpu) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Gpu.ProtoReflect.Descriptor instead.
 func (*Gpu) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{92}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *Gpu) GetKind() string {
@@ -8253,7 +8325,7 @@ type NodeInfo struct {
 
 func (x *NodeInfo) Reset() {
 	*x = NodeInfo{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8265,7 +8337,7 @@ func (x *NodeInfo) String() string {
 func (*NodeInfo) ProtoMessage() {}
 
 func (x *NodeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8278,7 +8350,7 @@ func (x *NodeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeInfo.ProtoReflect.Descriptor instead.
 func (*NodeInfo) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{93}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *NodeInfo) GetName() string {
@@ -8334,7 +8406,7 @@ type Lifecycle struct {
 
 func (x *Lifecycle) Reset() {
 	*x = Lifecycle{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8346,7 +8418,7 @@ func (x *Lifecycle) String() string {
 func (*Lifecycle) ProtoMessage() {}
 
 func (x *Lifecycle) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8359,7 +8431,7 @@ func (x *Lifecycle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Lifecycle.ProtoReflect.Descriptor instead.
 func (*Lifecycle) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{94}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *Lifecycle) GetDeploymentId() string {
@@ -8397,7 +8469,7 @@ type LogChunk struct {
 
 func (x *LogChunk) Reset() {
 	*x = LogChunk{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8409,7 +8481,7 @@ func (x *LogChunk) String() string {
 func (*LogChunk) ProtoMessage() {}
 
 func (x *LogChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8422,7 +8494,7 @@ func (x *LogChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogChunk.ProtoReflect.Descriptor instead.
 func (*LogChunk) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{95}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *LogChunk) GetDeploymentId() string {
@@ -8481,7 +8553,7 @@ type Deployed struct {
 
 func (x *Deployed) Reset() {
 	*x = Deployed{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8493,7 +8565,7 @@ func (x *Deployed) String() string {
 func (*Deployed) ProtoMessage() {}
 
 func (x *Deployed) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8506,7 +8578,7 @@ func (x *Deployed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Deployed.ProtoReflect.Descriptor instead.
 func (*Deployed) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{96}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *Deployed) GetDeploymentId() string {
@@ -8580,7 +8652,7 @@ type Failure struct {
 
 func (x *Failure) Reset() {
 	*x = Failure{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8592,7 +8664,7 @@ func (x *Failure) String() string {
 func (*Failure) ProtoMessage() {}
 
 func (x *Failure) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8605,7 +8677,7 @@ func (x *Failure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Failure.ProtoReflect.Descriptor instead.
 func (*Failure) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{97}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *Failure) GetDeploymentId() string {
@@ -8655,7 +8727,7 @@ type State struct {
 
 func (x *State) Reset() {
 	*x = State{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8667,7 +8739,7 @@ func (x *State) String() string {
 func (*State) ProtoMessage() {}
 
 func (x *State) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8680,7 +8752,7 @@ func (x *State) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use State.ProtoReflect.Descriptor instead.
 func (*State) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{98}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *State) GetProjects() []*ProjectState {
@@ -8709,7 +8781,7 @@ type ProjectState struct {
 
 func (x *ProjectState) Reset() {
 	*x = ProjectState{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8721,7 +8793,7 @@ func (x *ProjectState) String() string {
 func (*ProjectState) ProtoMessage() {}
 
 func (x *ProjectState) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8734,7 +8806,7 @@ func (x *ProjectState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectState.ProtoReflect.Descriptor instead.
 func (*ProjectState) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{99}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ProjectState) GetProjectId() string {
@@ -8777,7 +8849,7 @@ type Heartbeat struct {
 
 func (x *Heartbeat) Reset() {
 	*x = Heartbeat{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[100]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8789,7 +8861,7 @@ func (x *Heartbeat) String() string {
 func (*Heartbeat) ProtoMessage() {}
 
 func (x *Heartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[100]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8802,7 +8874,7 @@ func (x *Heartbeat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Heartbeat.ProtoReflect.Descriptor instead.
 func (*Heartbeat) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{100}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *Heartbeat) GetTs() int64 {
@@ -8843,7 +8915,7 @@ type Ack struct {
 
 func (x *Ack) Reset() {
 	*x = Ack{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[101]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8855,7 +8927,7 @@ func (x *Ack) String() string {
 func (*Ack) ProtoMessage() {}
 
 func (x *Ack) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[101]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8868,7 +8940,7 @@ func (x *Ack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ack.ProtoReflect.Descriptor instead.
 func (*Ack) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{101}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *Ack) GetCommandId() string {
@@ -8889,7 +8961,7 @@ type AgentInfo struct {
 
 func (x *AgentInfo) Reset() {
 	*x = AgentInfo{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[102]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8901,7 +8973,7 @@ func (x *AgentInfo) String() string {
 func (*AgentInfo) ProtoMessage() {}
 
 func (x *AgentInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[102]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8914,7 +8986,7 @@ func (x *AgentInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentInfo.ProtoReflect.Descriptor instead.
 func (*AgentInfo) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{102}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *AgentInfo) GetVersion() string {
@@ -8955,7 +9027,7 @@ type RepoSource struct {
 
 func (x *RepoSource) Reset() {
 	*x = RepoSource{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[103]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8967,7 +9039,7 @@ func (x *RepoSource) String() string {
 func (*RepoSource) ProtoMessage() {}
 
 func (x *RepoSource) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[103]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8980,7 +9052,7 @@ func (x *RepoSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RepoSource.ProtoReflect.Descriptor instead.
 func (*RepoSource) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{103}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *RepoSource) GetCloneUrl() string {
@@ -9038,7 +9110,7 @@ type Resources struct {
 
 func (x *Resources) Reset() {
 	*x = Resources{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[104]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9050,7 +9122,7 @@ func (x *Resources) String() string {
 func (*Resources) ProtoMessage() {}
 
 func (x *Resources) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[104]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9063,7 +9135,7 @@ func (x *Resources) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Resources.ProtoReflect.Descriptor instead.
 func (*Resources) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{104}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *Resources) GetMemoryMb() uint32 {
@@ -9096,7 +9168,7 @@ type BuildConfig struct {
 
 func (x *BuildConfig) Reset() {
 	*x = BuildConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9108,7 +9180,7 @@ func (x *BuildConfig) String() string {
 func (*BuildConfig) ProtoMessage() {}
 
 func (x *BuildConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9121,7 +9193,7 @@ func (x *BuildConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildConfig.ProtoReflect.Descriptor instead.
 func (*BuildConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{105}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *BuildConfig) GetType() BuildType {
@@ -9142,7 +9214,7 @@ type RuntimeConfig struct {
 
 func (x *RuntimeConfig) Reset() {
 	*x = RuntimeConfig{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9154,7 +9226,7 @@ func (x *RuntimeConfig) String() string {
 func (*RuntimeConfig) ProtoMessage() {}
 
 func (x *RuntimeConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9167,7 +9239,7 @@ func (x *RuntimeConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeConfig.ProtoReflect.Descriptor instead.
 func (*RuntimeConfig) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{106}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *RuntimeConfig) GetPort() uint32 {
@@ -9202,7 +9274,7 @@ type CloudflareTarget struct {
 
 func (x *CloudflareTarget) Reset() {
 	*x = CloudflareTarget{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9214,7 +9286,7 @@ func (x *CloudflareTarget) String() string {
 func (*CloudflareTarget) ProtoMessage() {}
 
 func (x *CloudflareTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9227,7 +9299,7 @@ func (x *CloudflareTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareTarget.ProtoReflect.Descriptor instead.
 func (*CloudflareTarget) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{107}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *CloudflareTarget) GetHostname() string {
@@ -9290,7 +9362,7 @@ type EnvEntry struct {
 
 func (x *EnvEntry) Reset() {
 	*x = EnvEntry{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[108]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9302,7 +9374,7 @@ func (x *EnvEntry) String() string {
 func (*EnvEntry) ProtoMessage() {}
 
 func (x *EnvEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[108]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9315,7 +9387,7 @@ func (x *EnvEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnvEntry.ProtoReflect.Descriptor instead.
 func (*EnvEntry) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{108}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *EnvEntry) GetKey() string {
@@ -9351,7 +9423,7 @@ type ActualState struct {
 
 func (x *ActualState) Reset() {
 	*x = ActualState{}
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[109]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9363,7 +9435,7 @@ func (x *ActualState) String() string {
 func (*ActualState) ProtoMessage() {}
 
 func (x *ActualState) ProtoReflect() protoreflect.Message {
-	mi := &file_ownship_agent_v1_agent_proto_msgTypes[109]
+	mi := &file_ownship_agent_v1_agent_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9376,7 +9448,7 @@ func (x *ActualState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActualState.ProtoReflect.Descriptor instead.
 func (*ActualState) Descriptor() ([]byte, []int) {
-	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{109}
+	return file_ownship_agent_v1_agent_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ActualState) GetLxcId() string {
@@ -9418,7 +9490,7 @@ const file_ownship_agent_v1_agent_proto_rawDesc = "" +
 	"\fPairResponse\x12\x1d\n" +
 	"\n" +
 	"machine_id\x18\x01 \x01(\tR\tmachineId\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\"\xbc\x10\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\"\x83\x11\n" +
 	"\aCommand\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rtrace_context\x18\x02 \x01(\tR\ftraceContext\x122\n" +
@@ -9454,8 +9526,11 @@ const file_ownship_agent_v1_agent_proto_rawDesc = "" +
 	"\x0fremove_vm_image\x18' \x01(\v2\x1f.ownship.agent.v1.RemoveVmImageH\x00R\rremoveVmImage\x12O\n" +
 	"\x11set_root_password\x18( \x01(\v2!.ownship.agent.v1.SetRootPasswordH\x00R\x0fsetRootPassword\x12K\n" +
 	"\x0fbalancer_update\x18) \x01(\v2 .ownship.agent.v1.BalancerUpdateH\x00R\x0ebalancerUpdate\x12E\n" +
-	"\rterraform_run\x18* \x01(\v2\x1e.ownship.agent.v1.TerraformRunH\x00R\fterraformRunB\t\n" +
-	"\apayloadJ\x04\b\v\x10\fJ\x04\b\f\x10\rJ\x04\b\x0e\x10\x0f\"\xbf\x03\n" +
+	"\rterraform_run\x18* \x01(\v2\x1e.ownship.agent.v1.TerraformRunH\x00R\fterraformRun\x12E\n" +
+	"\rcancel_deploy\x18+ \x01(\v2\x1e.ownship.agent.v1.CancelDeployH\x00R\fcancelDeployB\t\n" +
+	"\apayloadJ\x04\b\v\x10\fJ\x04\b\f\x10\rJ\x04\b\x0e\x10\x0f\"3\n" +
+	"\fCancelDeploy\x12#\n" +
+	"\rdeployment_id\x18\x01 \x01(\tR\fdeploymentId\"\xbf\x03\n" +
 	"\fTerraformRun\x12\x15\n" +
 	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12\x19\n" +
 	"\bstack_id\x18\x02 \x01(\tR\astackId\x12\x12\n" +
@@ -10067,7 +10142,7 @@ const file_ownship_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x12\n" +
 	"\x04data\x18\x02 \x01(\fR\x04data\x12\x16\n" +
-	"\x06closed\x18\x03 \x01(\bR\x06closed\"\xdb\x04\n" +
+	"\x06closed\x18\x03 \x01(\bR\x06closed\"\xfc\x04\n" +
 	"\x05Hello\x121\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1b.ownship.agent.v1.AgentInfoR\x05agent\x12+\n" +
 	"\x11proxmox_reachable\x18\x02 \x01(\bR\x10proxmoxReachable\x12)\n" +
@@ -10084,7 +10159,9 @@ const file_ownship_agent_v1_agent_proto_rawDesc = "" +
 	"\fcapabilities\x18\v \x03(\tR\fcapabilities\x126\n" +
 	"\tvm_images\x18\f \x03(\v2\x19.ownship.agent.v1.VmImageR\bvmImages\x12*\n" +
 	"\x11vm_blocked_reason\x18\r \x01(\tR\x0fvmBlockedReason\x12+\n" +
-	"\x12vm_image_dir_error\x18\x0e \x01(\tR\x0fvmImageDirError\"\x90\x01\n" +
+	"\x12vm_image_dir_error\x18\x0e \x01(\tR\x0fvmImageDirError\x12\x1f\n" +
+	"\vinstance_id\x18\x0f \x01(\tR\n" +
+	"instanceId\"\x90\x01\n" +
 	"\n" +
 	"EngineInfo\x125\n" +
 	"\x04kind\x18\x01 \x01(\x0e2!.ownship.agent.v1.ContainerEngineR\x04kind\x12\x18\n" +
@@ -10251,7 +10328,7 @@ func file_ownship_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_ownship_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_ownship_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 111)
+var file_ownship_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 112)
 var file_ownship_agent_v1_agent_proto_goTypes = []any{
 	(TerminalTarget)(0),        // 0: ownship.agent.v1.TerminalTarget
 	(GuestKind)(0),             // 1: ownship.agent.v1.GuestKind
@@ -10262,265 +10339,267 @@ var file_ownship_agent_v1_agent_proto_goTypes = []any{
 	(*PairRequest)(nil),        // 6: ownship.agent.v1.PairRequest
 	(*PairResponse)(nil),       // 7: ownship.agent.v1.PairResponse
 	(*Command)(nil),            // 8: ownship.agent.v1.Command
-	(*TerraformRun)(nil),       // 9: ownship.agent.v1.TerraformRun
-	(*TerraformBackend)(nil),   // 10: ownship.agent.v1.TerraformBackend
-	(*TerraformLog)(nil),       // 11: ownship.agent.v1.TerraformLog
-	(*TerraformChange)(nil),    // 12: ownship.agent.v1.TerraformChange
-	(*TerraformResult)(nil),    // 13: ownship.agent.v1.TerraformResult
-	(*BalancerUpdate)(nil),     // 14: ownship.agent.v1.BalancerUpdate
-	(*BalancerPeer)(nil),       // 15: ownship.agent.v1.BalancerPeer
-	(*VmImageSource)(nil),      // 16: ownship.agent.v1.VmImageSource
-	(*RhelSubscription)(nil),   // 17: ownship.agent.v1.RhelSubscription
-	(*FetchVmImage)(nil),       // 18: ownship.agent.v1.FetchVmImage
-	(*RemoveVmImage)(nil),      // 19: ownship.agent.v1.RemoveVmImage
-	(*ConvertPrepare)(nil),     // 20: ownship.agent.v1.ConvertPrepare
-	(*ConvertCommit)(nil),      // 21: ownship.agent.v1.ConvertCommit
-	(*ConvertRollback)(nil),    // 22: ownship.agent.v1.ConvertRollback
-	(*Adopt)(nil),              // 23: ownship.agent.v1.Adopt
-	(*Uninstall)(nil),          // 24: ownship.agent.v1.Uninstall
-	(*AdoptedWorkload)(nil),    // 25: ownship.agent.v1.AdoptedWorkload
-	(*DbQuery)(nil),            // 26: ownship.agent.v1.DbQuery
-	(*DbStatement)(nil),        // 27: ownship.agent.v1.DbStatement
-	(*DbValue)(nil),            // 28: ownship.agent.v1.DbValue
-	(*ListVolumeFiles)(nil),    // 29: ownship.agent.v1.ListVolumeFiles
-	(*ReadVolumeFile)(nil),     // 30: ownship.agent.v1.ReadVolumeFile
-	(*S3Target)(nil),           // 31: ownship.agent.v1.S3Target
-	(*ServiceDump)(nil),        // 32: ownship.agent.v1.ServiceDump
-	(*Backup)(nil),             // 33: ownship.agent.v1.Backup
-	(*RestoreBackup)(nil),      // 34: ownship.agent.v1.RestoreBackup
-	(*DeleteBackup)(nil),       // 35: ownship.agent.v1.DeleteBackup
-	(*DiskUsage)(nil),          // 36: ownship.agent.v1.DiskUsage
-	(*Prune)(nil),              // 37: ownship.agent.v1.Prune
-	(*CheckImageUpdate)(nil),   // 38: ownship.agent.v1.CheckImageUpdate
-	(*RequestState)(nil),       // 39: ownship.agent.v1.RequestState
-	(*Sleep)(nil),              // 40: ownship.agent.v1.Sleep
-	(*WakerConfig)(nil),        // 41: ownship.agent.v1.WakerConfig
-	(*Wake)(nil),               // 42: ownship.agent.v1.Wake
-	(*SetRootPassword)(nil),    // 43: ownship.agent.v1.SetRootPassword
-	(*RootPasswordResult)(nil), // 44: ownship.agent.v1.RootPasswordResult
-	(*RunCommand)(nil),         // 45: ownship.agent.v1.RunCommand
-	(*TerminalInput)(nil),      // 46: ownship.agent.v1.TerminalInput
-	(*TerminalExec)(nil),       // 47: ownship.agent.v1.TerminalExec
-	(*Deploy)(nil),             // 48: ownship.agent.v1.Deploy
-	(*VmImage)(nil),            // 49: ownship.agent.v1.VmImage
-	(*VmImageFetchStatus)(nil), // 50: ownship.agent.v1.VmImageFetchStatus
-	(*ComposeConfig)(nil),      // 51: ownship.agent.v1.ComposeConfig
-	(*LanTarget)(nil),          // 52: ownship.agent.v1.LanTarget
-	(*TailscaleTarget)(nil),    // 53: ownship.agent.v1.TailscaleTarget
-	(*DeployHooks)(nil),        // 54: ownship.agent.v1.DeployHooks
-	(*NetworkConfig)(nil),      // 55: ownship.agent.v1.NetworkConfig
-	(*RestoreHint)(nil),        // 56: ownship.agent.v1.RestoreHint
-	(*BasicAuth)(nil),          // 57: ownship.agent.v1.BasicAuth
-	(*RegistryAuth)(nil),       // 58: ownship.agent.v1.RegistryAuth
-	(*ProjectLink)(nil),        // 59: ownship.agent.v1.ProjectLink
-	(*VolumeMount)(nil),        // 60: ownship.agent.v1.VolumeMount
-	(*HealthcheckConfig)(nil),  // 61: ownship.agent.v1.HealthcheckConfig
-	(*CacheConfig)(nil),        // 62: ownship.agent.v1.CacheConfig
-	(*Destroy)(nil),            // 63: ownship.agent.v1.Destroy
-	(*RouteUpdate)(nil),        // 64: ownship.agent.v1.RouteUpdate
-	(*NetworkUpdate)(nil),      // 65: ownship.agent.v1.NetworkUpdate
-	(*AgentUpdate)(nil),        // 66: ownship.agent.v1.AgentUpdate
-	(*Event)(nil),              // 67: ownship.agent.v1.Event
-	(*AppHealth)(nil),          // 68: ownship.agent.v1.AppHealth
-	(*ConvertResult)(nil),      // 69: ownship.agent.v1.ConvertResult
-	(*DbQueryResult)(nil),      // 70: ownship.agent.v1.DbQueryResult
-	(*DbResultSet)(nil),        // 71: ownship.agent.v1.DbResultSet
-	(*DbColumn)(nil),           // 72: ownship.agent.v1.DbColumn
-	(*DbRow)(nil),              // 73: ownship.agent.v1.DbRow
-	(*DbCell)(nil),             // 74: ownship.agent.v1.DbCell
-	(*HardwareReport)(nil),     // 75: ownship.agent.v1.HardwareReport
-	(*DiskHealth)(nil),         // 76: ownship.agent.v1.DiskHealth
-	(*Temperature)(nil),        // 77: ownship.agent.v1.Temperature
-	(*UpsStatus)(nil),          // 78: ownship.agent.v1.UpsStatus
-	(*VolumeFileEntry)(nil),    // 79: ownship.agent.v1.VolumeFileEntry
-	(*VolumeFileList)(nil),     // 80: ownship.agent.v1.VolumeFileList
-	(*RelayRequest)(nil),       // 81: ownship.agent.v1.RelayRequest
-	(*RelayHead)(nil),          // 82: ownship.agent.v1.RelayHead
-	(*RelayHeader)(nil),        // 83: ownship.agent.v1.RelayHeader
-	(*RelayResponse)(nil),      // 84: ownship.agent.v1.RelayResponse
-	(*VolumeFileChunk)(nil),    // 85: ownship.agent.v1.VolumeFileChunk
-	(*BackupResult)(nil),       // 86: ownship.agent.v1.BackupResult
-	(*DiskUsageReport)(nil),    // 87: ownship.agent.v1.DiskUsageReport
-	(*VolumeUsage)(nil),        // 88: ownship.agent.v1.VolumeUsage
-	(*ImageUpdateStatus)(nil),  // 89: ownship.agent.v1.ImageUpdateStatus
-	(*RuntimeLogChunk)(nil),    // 90: ownship.agent.v1.RuntimeLogChunk
-	(*Metrics)(nil),            // 91: ownship.agent.v1.Metrics
-	(*ProjectMetrics)(nil),     // 92: ownship.agent.v1.ProjectMetrics
-	(*SleepStateChanged)(nil),  // 93: ownship.agent.v1.SleepStateChanged
-	(*CommandResult)(nil),      // 94: ownship.agent.v1.CommandResult
-	(*TerminalOutput)(nil),     // 95: ownship.agent.v1.TerminalOutput
-	(*Hello)(nil),              // 96: ownship.agent.v1.Hello
-	(*EngineInfo)(nil),         // 97: ownship.agent.v1.EngineInfo
-	(*Gpu)(nil),                // 98: ownship.agent.v1.Gpu
-	(*NodeInfo)(nil),           // 99: ownship.agent.v1.NodeInfo
-	(*Lifecycle)(nil),          // 100: ownship.agent.v1.Lifecycle
-	(*LogChunk)(nil),           // 101: ownship.agent.v1.LogChunk
-	(*Deployed)(nil),           // 102: ownship.agent.v1.Deployed
-	(*Failure)(nil),            // 103: ownship.agent.v1.Failure
-	(*State)(nil),              // 104: ownship.agent.v1.State
-	(*ProjectState)(nil),       // 105: ownship.agent.v1.ProjectState
-	(*Heartbeat)(nil),          // 106: ownship.agent.v1.Heartbeat
-	(*Ack)(nil),                // 107: ownship.agent.v1.Ack
-	(*AgentInfo)(nil),          // 108: ownship.agent.v1.AgentInfo
-	(*RepoSource)(nil),         // 109: ownship.agent.v1.RepoSource
-	(*Resources)(nil),          // 110: ownship.agent.v1.Resources
-	(*BuildConfig)(nil),        // 111: ownship.agent.v1.BuildConfig
-	(*RuntimeConfig)(nil),      // 112: ownship.agent.v1.RuntimeConfig
-	(*CloudflareTarget)(nil),   // 113: ownship.agent.v1.CloudflareTarget
-	(*EnvEntry)(nil),           // 114: ownship.agent.v1.EnvEntry
-	(*ActualState)(nil),        // 115: ownship.agent.v1.ActualState
-	nil,                        // 116: ownship.agent.v1.TerraformRun.EnvEntry
+	(*CancelDeploy)(nil),       // 9: ownship.agent.v1.CancelDeploy
+	(*TerraformRun)(nil),       // 10: ownship.agent.v1.TerraformRun
+	(*TerraformBackend)(nil),   // 11: ownship.agent.v1.TerraformBackend
+	(*TerraformLog)(nil),       // 12: ownship.agent.v1.TerraformLog
+	(*TerraformChange)(nil),    // 13: ownship.agent.v1.TerraformChange
+	(*TerraformResult)(nil),    // 14: ownship.agent.v1.TerraformResult
+	(*BalancerUpdate)(nil),     // 15: ownship.agent.v1.BalancerUpdate
+	(*BalancerPeer)(nil),       // 16: ownship.agent.v1.BalancerPeer
+	(*VmImageSource)(nil),      // 17: ownship.agent.v1.VmImageSource
+	(*RhelSubscription)(nil),   // 18: ownship.agent.v1.RhelSubscription
+	(*FetchVmImage)(nil),       // 19: ownship.agent.v1.FetchVmImage
+	(*RemoveVmImage)(nil),      // 20: ownship.agent.v1.RemoveVmImage
+	(*ConvertPrepare)(nil),     // 21: ownship.agent.v1.ConvertPrepare
+	(*ConvertCommit)(nil),      // 22: ownship.agent.v1.ConvertCommit
+	(*ConvertRollback)(nil),    // 23: ownship.agent.v1.ConvertRollback
+	(*Adopt)(nil),              // 24: ownship.agent.v1.Adopt
+	(*Uninstall)(nil),          // 25: ownship.agent.v1.Uninstall
+	(*AdoptedWorkload)(nil),    // 26: ownship.agent.v1.AdoptedWorkload
+	(*DbQuery)(nil),            // 27: ownship.agent.v1.DbQuery
+	(*DbStatement)(nil),        // 28: ownship.agent.v1.DbStatement
+	(*DbValue)(nil),            // 29: ownship.agent.v1.DbValue
+	(*ListVolumeFiles)(nil),    // 30: ownship.agent.v1.ListVolumeFiles
+	(*ReadVolumeFile)(nil),     // 31: ownship.agent.v1.ReadVolumeFile
+	(*S3Target)(nil),           // 32: ownship.agent.v1.S3Target
+	(*ServiceDump)(nil),        // 33: ownship.agent.v1.ServiceDump
+	(*Backup)(nil),             // 34: ownship.agent.v1.Backup
+	(*RestoreBackup)(nil),      // 35: ownship.agent.v1.RestoreBackup
+	(*DeleteBackup)(nil),       // 36: ownship.agent.v1.DeleteBackup
+	(*DiskUsage)(nil),          // 37: ownship.agent.v1.DiskUsage
+	(*Prune)(nil),              // 38: ownship.agent.v1.Prune
+	(*CheckImageUpdate)(nil),   // 39: ownship.agent.v1.CheckImageUpdate
+	(*RequestState)(nil),       // 40: ownship.agent.v1.RequestState
+	(*Sleep)(nil),              // 41: ownship.agent.v1.Sleep
+	(*WakerConfig)(nil),        // 42: ownship.agent.v1.WakerConfig
+	(*Wake)(nil),               // 43: ownship.agent.v1.Wake
+	(*SetRootPassword)(nil),    // 44: ownship.agent.v1.SetRootPassword
+	(*RootPasswordResult)(nil), // 45: ownship.agent.v1.RootPasswordResult
+	(*RunCommand)(nil),         // 46: ownship.agent.v1.RunCommand
+	(*TerminalInput)(nil),      // 47: ownship.agent.v1.TerminalInput
+	(*TerminalExec)(nil),       // 48: ownship.agent.v1.TerminalExec
+	(*Deploy)(nil),             // 49: ownship.agent.v1.Deploy
+	(*VmImage)(nil),            // 50: ownship.agent.v1.VmImage
+	(*VmImageFetchStatus)(nil), // 51: ownship.agent.v1.VmImageFetchStatus
+	(*ComposeConfig)(nil),      // 52: ownship.agent.v1.ComposeConfig
+	(*LanTarget)(nil),          // 53: ownship.agent.v1.LanTarget
+	(*TailscaleTarget)(nil),    // 54: ownship.agent.v1.TailscaleTarget
+	(*DeployHooks)(nil),        // 55: ownship.agent.v1.DeployHooks
+	(*NetworkConfig)(nil),      // 56: ownship.agent.v1.NetworkConfig
+	(*RestoreHint)(nil),        // 57: ownship.agent.v1.RestoreHint
+	(*BasicAuth)(nil),          // 58: ownship.agent.v1.BasicAuth
+	(*RegistryAuth)(nil),       // 59: ownship.agent.v1.RegistryAuth
+	(*ProjectLink)(nil),        // 60: ownship.agent.v1.ProjectLink
+	(*VolumeMount)(nil),        // 61: ownship.agent.v1.VolumeMount
+	(*HealthcheckConfig)(nil),  // 62: ownship.agent.v1.HealthcheckConfig
+	(*CacheConfig)(nil),        // 63: ownship.agent.v1.CacheConfig
+	(*Destroy)(nil),            // 64: ownship.agent.v1.Destroy
+	(*RouteUpdate)(nil),        // 65: ownship.agent.v1.RouteUpdate
+	(*NetworkUpdate)(nil),      // 66: ownship.agent.v1.NetworkUpdate
+	(*AgentUpdate)(nil),        // 67: ownship.agent.v1.AgentUpdate
+	(*Event)(nil),              // 68: ownship.agent.v1.Event
+	(*AppHealth)(nil),          // 69: ownship.agent.v1.AppHealth
+	(*ConvertResult)(nil),      // 70: ownship.agent.v1.ConvertResult
+	(*DbQueryResult)(nil),      // 71: ownship.agent.v1.DbQueryResult
+	(*DbResultSet)(nil),        // 72: ownship.agent.v1.DbResultSet
+	(*DbColumn)(nil),           // 73: ownship.agent.v1.DbColumn
+	(*DbRow)(nil),              // 74: ownship.agent.v1.DbRow
+	(*DbCell)(nil),             // 75: ownship.agent.v1.DbCell
+	(*HardwareReport)(nil),     // 76: ownship.agent.v1.HardwareReport
+	(*DiskHealth)(nil),         // 77: ownship.agent.v1.DiskHealth
+	(*Temperature)(nil),        // 78: ownship.agent.v1.Temperature
+	(*UpsStatus)(nil),          // 79: ownship.agent.v1.UpsStatus
+	(*VolumeFileEntry)(nil),    // 80: ownship.agent.v1.VolumeFileEntry
+	(*VolumeFileList)(nil),     // 81: ownship.agent.v1.VolumeFileList
+	(*RelayRequest)(nil),       // 82: ownship.agent.v1.RelayRequest
+	(*RelayHead)(nil),          // 83: ownship.agent.v1.RelayHead
+	(*RelayHeader)(nil),        // 84: ownship.agent.v1.RelayHeader
+	(*RelayResponse)(nil),      // 85: ownship.agent.v1.RelayResponse
+	(*VolumeFileChunk)(nil),    // 86: ownship.agent.v1.VolumeFileChunk
+	(*BackupResult)(nil),       // 87: ownship.agent.v1.BackupResult
+	(*DiskUsageReport)(nil),    // 88: ownship.agent.v1.DiskUsageReport
+	(*VolumeUsage)(nil),        // 89: ownship.agent.v1.VolumeUsage
+	(*ImageUpdateStatus)(nil),  // 90: ownship.agent.v1.ImageUpdateStatus
+	(*RuntimeLogChunk)(nil),    // 91: ownship.agent.v1.RuntimeLogChunk
+	(*Metrics)(nil),            // 92: ownship.agent.v1.Metrics
+	(*ProjectMetrics)(nil),     // 93: ownship.agent.v1.ProjectMetrics
+	(*SleepStateChanged)(nil),  // 94: ownship.agent.v1.SleepStateChanged
+	(*CommandResult)(nil),      // 95: ownship.agent.v1.CommandResult
+	(*TerminalOutput)(nil),     // 96: ownship.agent.v1.TerminalOutput
+	(*Hello)(nil),              // 97: ownship.agent.v1.Hello
+	(*EngineInfo)(nil),         // 98: ownship.agent.v1.EngineInfo
+	(*Gpu)(nil),                // 99: ownship.agent.v1.Gpu
+	(*NodeInfo)(nil),           // 100: ownship.agent.v1.NodeInfo
+	(*Lifecycle)(nil),          // 101: ownship.agent.v1.Lifecycle
+	(*LogChunk)(nil),           // 102: ownship.agent.v1.LogChunk
+	(*Deployed)(nil),           // 103: ownship.agent.v1.Deployed
+	(*Failure)(nil),            // 104: ownship.agent.v1.Failure
+	(*State)(nil),              // 105: ownship.agent.v1.State
+	(*ProjectState)(nil),       // 106: ownship.agent.v1.ProjectState
+	(*Heartbeat)(nil),          // 107: ownship.agent.v1.Heartbeat
+	(*Ack)(nil),                // 108: ownship.agent.v1.Ack
+	(*AgentInfo)(nil),          // 109: ownship.agent.v1.AgentInfo
+	(*RepoSource)(nil),         // 110: ownship.agent.v1.RepoSource
+	(*Resources)(nil),          // 111: ownship.agent.v1.Resources
+	(*BuildConfig)(nil),        // 112: ownship.agent.v1.BuildConfig
+	(*RuntimeConfig)(nil),      // 113: ownship.agent.v1.RuntimeConfig
+	(*CloudflareTarget)(nil),   // 114: ownship.agent.v1.CloudflareTarget
+	(*EnvEntry)(nil),           // 115: ownship.agent.v1.EnvEntry
+	(*ActualState)(nil),        // 116: ownship.agent.v1.ActualState
+	nil,                        // 117: ownship.agent.v1.TerraformRun.EnvEntry
 }
 var file_ownship_agent_v1_agent_proto_depIdxs = []int32{
-	108, // 0: ownship.agent.v1.PairRequest.agent:type_name -> ownship.agent.v1.AgentInfo
-	48,  // 1: ownship.agent.v1.Command.deploy:type_name -> ownship.agent.v1.Deploy
-	63,  // 2: ownship.agent.v1.Command.destroy:type_name -> ownship.agent.v1.Destroy
-	66,  // 3: ownship.agent.v1.Command.agent_update:type_name -> ownship.agent.v1.AgentUpdate
-	64,  // 4: ownship.agent.v1.Command.route_update:type_name -> ownship.agent.v1.RouteUpdate
-	40,  // 5: ownship.agent.v1.Command.sleep:type_name -> ownship.agent.v1.Sleep
-	42,  // 6: ownship.agent.v1.Command.wake:type_name -> ownship.agent.v1.Wake
-	45,  // 7: ownship.agent.v1.Command.run_command:type_name -> ownship.agent.v1.RunCommand
-	46,  // 8: ownship.agent.v1.Command.terminal_input:type_name -> ownship.agent.v1.TerminalInput
-	39,  // 9: ownship.agent.v1.Command.request_state:type_name -> ownship.agent.v1.RequestState
-	33,  // 10: ownship.agent.v1.Command.backup:type_name -> ownship.agent.v1.Backup
-	34,  // 11: ownship.agent.v1.Command.restore_backup:type_name -> ownship.agent.v1.RestoreBackup
-	35,  // 12: ownship.agent.v1.Command.delete_backup:type_name -> ownship.agent.v1.DeleteBackup
-	36,  // 13: ownship.agent.v1.Command.disk_usage:type_name -> ownship.agent.v1.DiskUsage
-	37,  // 14: ownship.agent.v1.Command.prune:type_name -> ownship.agent.v1.Prune
-	38,  // 15: ownship.agent.v1.Command.check_image_update:type_name -> ownship.agent.v1.CheckImageUpdate
-	29,  // 16: ownship.agent.v1.Command.list_volume_files:type_name -> ownship.agent.v1.ListVolumeFiles
-	30,  // 17: ownship.agent.v1.Command.read_volume_file:type_name -> ownship.agent.v1.ReadVolumeFile
-	65,  // 18: ownship.agent.v1.Command.network_update:type_name -> ownship.agent.v1.NetworkUpdate
-	81,  // 19: ownship.agent.v1.Command.relay_request:type_name -> ownship.agent.v1.RelayRequest
-	26,  // 20: ownship.agent.v1.Command.db_query:type_name -> ownship.agent.v1.DbQuery
-	23,  // 21: ownship.agent.v1.Command.adopt:type_name -> ownship.agent.v1.Adopt
-	24,  // 22: ownship.agent.v1.Command.uninstall:type_name -> ownship.agent.v1.Uninstall
-	20,  // 23: ownship.agent.v1.Command.convert_prepare:type_name -> ownship.agent.v1.ConvertPrepare
-	21,  // 24: ownship.agent.v1.Command.convert_commit:type_name -> ownship.agent.v1.ConvertCommit
-	22,  // 25: ownship.agent.v1.Command.convert_rollback:type_name -> ownship.agent.v1.ConvertRollback
-	18,  // 26: ownship.agent.v1.Command.fetch_vm_image:type_name -> ownship.agent.v1.FetchVmImage
-	19,  // 27: ownship.agent.v1.Command.remove_vm_image:type_name -> ownship.agent.v1.RemoveVmImage
-	43,  // 28: ownship.agent.v1.Command.set_root_password:type_name -> ownship.agent.v1.SetRootPassword
-	14,  // 29: ownship.agent.v1.Command.balancer_update:type_name -> ownship.agent.v1.BalancerUpdate
-	9,   // 30: ownship.agent.v1.Command.terraform_run:type_name -> ownship.agent.v1.TerraformRun
-	109, // 31: ownship.agent.v1.TerraformRun.repo:type_name -> ownship.agent.v1.RepoSource
-	116, // 32: ownship.agent.v1.TerraformRun.env:type_name -> ownship.agent.v1.TerraformRun.EnvEntry
-	10,  // 33: ownship.agent.v1.TerraformRun.backend:type_name -> ownship.agent.v1.TerraformBackend
-	4,   // 34: ownship.agent.v1.TerraformLog.stream:type_name -> ownship.agent.v1.LogStream
-	12,  // 35: ownship.agent.v1.TerraformResult.changes:type_name -> ownship.agent.v1.TerraformChange
-	15,  // 36: ownship.agent.v1.BalancerUpdate.peers:type_name -> ownship.agent.v1.BalancerPeer
-	113, // 37: ownship.agent.v1.BalancerUpdate.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
-	16,  // 38: ownship.agent.v1.FetchVmImage.source:type_name -> ownship.agent.v1.VmImageSource
-	1,   // 39: ownship.agent.v1.ConvertPrepare.to_kind:type_name -> ownship.agent.v1.GuestKind
-	110, // 40: ownship.agent.v1.ConvertPrepare.resources:type_name -> ownship.agent.v1.Resources
-	55,  // 41: ownship.agent.v1.ConvertPrepare.network:type_name -> ownship.agent.v1.NetworkConfig
-	2,   // 42: ownship.agent.v1.ConvertPrepare.container_engine:type_name -> ownship.agent.v1.ContainerEngine
-	16,  // 43: ownship.agent.v1.ConvertPrepare.vm_image_source:type_name -> ownship.agent.v1.VmImageSource
-	17,  // 44: ownship.agent.v1.ConvertPrepare.rhel_subscription:type_name -> ownship.agent.v1.RhelSubscription
-	25,  // 45: ownship.agent.v1.Adopt.workloads:type_name -> ownship.agent.v1.AdoptedWorkload
-	1,   // 46: ownship.agent.v1.AdoptedWorkload.guest_kind:type_name -> ownship.agent.v1.GuestKind
-	27,  // 47: ownship.agent.v1.DbQuery.statements:type_name -> ownship.agent.v1.DbStatement
-	28,  // 48: ownship.agent.v1.DbStatement.params:type_name -> ownship.agent.v1.DbValue
-	32,  // 49: ownship.agent.v1.Backup.service:type_name -> ownship.agent.v1.ServiceDump
-	31,  // 50: ownship.agent.v1.Backup.s3:type_name -> ownship.agent.v1.S3Target
-	32,  // 51: ownship.agent.v1.RestoreBackup.service:type_name -> ownship.agent.v1.ServiceDump
-	31,  // 52: ownship.agent.v1.RestoreBackup.s3:type_name -> ownship.agent.v1.S3Target
-	31,  // 53: ownship.agent.v1.DeleteBackup.s3:type_name -> ownship.agent.v1.S3Target
-	58,  // 54: ownship.agent.v1.CheckImageUpdate.auth:type_name -> ownship.agent.v1.RegistryAuth
-	41,  // 55: ownship.agent.v1.Sleep.waker:type_name -> ownship.agent.v1.WakerConfig
-	61,  // 56: ownship.agent.v1.WakerConfig.health:type_name -> ownship.agent.v1.HealthcheckConfig
-	47,  // 57: ownship.agent.v1.TerminalInput.exec:type_name -> ownship.agent.v1.TerminalExec
-	0,   // 58: ownship.agent.v1.TerminalInput.target:type_name -> ownship.agent.v1.TerminalTarget
-	114, // 59: ownship.agent.v1.TerminalExec.env:type_name -> ownship.agent.v1.EnvEntry
-	109, // 60: ownship.agent.v1.Deploy.repo:type_name -> ownship.agent.v1.RepoSource
-	110, // 61: ownship.agent.v1.Deploy.resources:type_name -> ownship.agent.v1.Resources
-	111, // 62: ownship.agent.v1.Deploy.build:type_name -> ownship.agent.v1.BuildConfig
-	112, // 63: ownship.agent.v1.Deploy.runtime:type_name -> ownship.agent.v1.RuntimeConfig
-	113, // 64: ownship.agent.v1.Deploy.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
-	114, // 65: ownship.agent.v1.Deploy.env:type_name -> ownship.agent.v1.EnvEntry
-	61,  // 66: ownship.agent.v1.Deploy.health:type_name -> ownship.agent.v1.HealthcheckConfig
-	62,  // 67: ownship.agent.v1.Deploy.cache:type_name -> ownship.agent.v1.CacheConfig
-	60,  // 68: ownship.agent.v1.Deploy.volumes:type_name -> ownship.agent.v1.VolumeMount
-	58,  // 69: ownship.agent.v1.Deploy.registry_auth:type_name -> ownship.agent.v1.RegistryAuth
-	57,  // 70: ownship.agent.v1.Deploy.basic_auth:type_name -> ownship.agent.v1.BasicAuth
-	59,  // 71: ownship.agent.v1.Deploy.links:type_name -> ownship.agent.v1.ProjectLink
-	56,  // 72: ownship.agent.v1.Deploy.restore:type_name -> ownship.agent.v1.RestoreHint
-	55,  // 73: ownship.agent.v1.Deploy.network:type_name -> ownship.agent.v1.NetworkConfig
-	54,  // 74: ownship.agent.v1.Deploy.hooks:type_name -> ownship.agent.v1.DeployHooks
-	52,  // 75: ownship.agent.v1.Deploy.lan:type_name -> ownship.agent.v1.LanTarget
-	53,  // 76: ownship.agent.v1.Deploy.tailscale:type_name -> ownship.agent.v1.TailscaleTarget
-	51,  // 77: ownship.agent.v1.Deploy.compose:type_name -> ownship.agent.v1.ComposeConfig
-	2,   // 78: ownship.agent.v1.Deploy.container_engine:type_name -> ownship.agent.v1.ContainerEngine
-	1,   // 79: ownship.agent.v1.Deploy.guest_kind:type_name -> ownship.agent.v1.GuestKind
-	16,  // 80: ownship.agent.v1.Deploy.vm_image_source:type_name -> ownship.agent.v1.VmImageSource
-	17,  // 81: ownship.agent.v1.Deploy.rhel_subscription:type_name -> ownship.agent.v1.RhelSubscription
-	31,  // 82: ownship.agent.v1.RestoreHint.s3:type_name -> ownship.agent.v1.S3Target
-	113, // 83: ownship.agent.v1.RouteUpdate.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
-	52,  // 84: ownship.agent.v1.RouteUpdate.lan:type_name -> ownship.agent.v1.LanTarget
-	55,  // 85: ownship.agent.v1.NetworkUpdate.network:type_name -> ownship.agent.v1.NetworkConfig
-	96,  // 86: ownship.agent.v1.Event.hello:type_name -> ownship.agent.v1.Hello
-	100, // 87: ownship.agent.v1.Event.lifecycle:type_name -> ownship.agent.v1.Lifecycle
-	101, // 88: ownship.agent.v1.Event.log:type_name -> ownship.agent.v1.LogChunk
-	102, // 89: ownship.agent.v1.Event.deployed:type_name -> ownship.agent.v1.Deployed
-	103, // 90: ownship.agent.v1.Event.error:type_name -> ownship.agent.v1.Failure
-	104, // 91: ownship.agent.v1.Event.state:type_name -> ownship.agent.v1.State
-	106, // 92: ownship.agent.v1.Event.heartbeat:type_name -> ownship.agent.v1.Heartbeat
-	107, // 93: ownship.agent.v1.Event.ack:type_name -> ownship.agent.v1.Ack
-	90,  // 94: ownship.agent.v1.Event.runtime_log:type_name -> ownship.agent.v1.RuntimeLogChunk
-	91,  // 95: ownship.agent.v1.Event.metrics:type_name -> ownship.agent.v1.Metrics
-	93,  // 96: ownship.agent.v1.Event.sleep_state:type_name -> ownship.agent.v1.SleepStateChanged
-	94,  // 97: ownship.agent.v1.Event.command_result:type_name -> ownship.agent.v1.CommandResult
-	95,  // 98: ownship.agent.v1.Event.terminal_output:type_name -> ownship.agent.v1.TerminalOutput
-	86,  // 99: ownship.agent.v1.Event.backup_result:type_name -> ownship.agent.v1.BackupResult
-	87,  // 100: ownship.agent.v1.Event.disk_usage:type_name -> ownship.agent.v1.DiskUsageReport
-	89,  // 101: ownship.agent.v1.Event.image_update:type_name -> ownship.agent.v1.ImageUpdateStatus
-	80,  // 102: ownship.agent.v1.Event.volume_file_list:type_name -> ownship.agent.v1.VolumeFileList
-	85,  // 103: ownship.agent.v1.Event.volume_file_chunk:type_name -> ownship.agent.v1.VolumeFileChunk
-	75,  // 104: ownship.agent.v1.Event.hardware:type_name -> ownship.agent.v1.HardwareReport
-	84,  // 105: ownship.agent.v1.Event.relay_response:type_name -> ownship.agent.v1.RelayResponse
-	70,  // 106: ownship.agent.v1.Event.db_query_result:type_name -> ownship.agent.v1.DbQueryResult
-	69,  // 107: ownship.agent.v1.Event.convert_result:type_name -> ownship.agent.v1.ConvertResult
-	50,  // 108: ownship.agent.v1.Event.vm_image_fetch_status:type_name -> ownship.agent.v1.VmImageFetchStatus
-	68,  // 109: ownship.agent.v1.Event.app_health:type_name -> ownship.agent.v1.AppHealth
-	44,  // 110: ownship.agent.v1.Event.root_password_result:type_name -> ownship.agent.v1.RootPasswordResult
-	11,  // 111: ownship.agent.v1.Event.terraform_log:type_name -> ownship.agent.v1.TerraformLog
-	13,  // 112: ownship.agent.v1.Event.terraform_result:type_name -> ownship.agent.v1.TerraformResult
-	71,  // 113: ownship.agent.v1.DbQueryResult.results:type_name -> ownship.agent.v1.DbResultSet
-	72,  // 114: ownship.agent.v1.DbResultSet.columns:type_name -> ownship.agent.v1.DbColumn
-	73,  // 115: ownship.agent.v1.DbResultSet.rows:type_name -> ownship.agent.v1.DbRow
-	74,  // 116: ownship.agent.v1.DbRow.cells:type_name -> ownship.agent.v1.DbCell
-	76,  // 117: ownship.agent.v1.HardwareReport.disks:type_name -> ownship.agent.v1.DiskHealth
-	77,  // 118: ownship.agent.v1.HardwareReport.temperatures:type_name -> ownship.agent.v1.Temperature
-	78,  // 119: ownship.agent.v1.HardwareReport.ups:type_name -> ownship.agent.v1.UpsStatus
-	79,  // 120: ownship.agent.v1.VolumeFileList.entries:type_name -> ownship.agent.v1.VolumeFileEntry
-	82,  // 121: ownship.agent.v1.RelayRequest.head:type_name -> ownship.agent.v1.RelayHead
-	83,  // 122: ownship.agent.v1.RelayHead.headers:type_name -> ownship.agent.v1.RelayHeader
-	82,  // 123: ownship.agent.v1.RelayResponse.head:type_name -> ownship.agent.v1.RelayHead
-	88,  // 124: ownship.agent.v1.DiskUsageReport.volumes:type_name -> ownship.agent.v1.VolumeUsage
-	4,   // 125: ownship.agent.v1.RuntimeLogChunk.stream:type_name -> ownship.agent.v1.LogStream
-	92,  // 126: ownship.agent.v1.Metrics.samples:type_name -> ownship.agent.v1.ProjectMetrics
-	108, // 127: ownship.agent.v1.Hello.agent:type_name -> ownship.agent.v1.AgentInfo
-	99,  // 128: ownship.agent.v1.Hello.nodes:type_name -> ownship.agent.v1.NodeInfo
-	98,  // 129: ownship.agent.v1.Hello.gpus:type_name -> ownship.agent.v1.Gpu
-	97,  // 130: ownship.agent.v1.Hello.engines:type_name -> ownship.agent.v1.EngineInfo
-	49,  // 131: ownship.agent.v1.Hello.vm_images:type_name -> ownship.agent.v1.VmImage
-	2,   // 132: ownship.agent.v1.EngineInfo.kind:type_name -> ownship.agent.v1.ContainerEngine
-	3,   // 133: ownship.agent.v1.Lifecycle.phase:type_name -> ownship.agent.v1.Phase
-	4,   // 134: ownship.agent.v1.LogChunk.stream:type_name -> ownship.agent.v1.LogStream
-	115, // 135: ownship.agent.v1.Deployed.actual:type_name -> ownship.agent.v1.ActualState
-	1,   // 136: ownship.agent.v1.Deployed.guest_kind:type_name -> ownship.agent.v1.GuestKind
-	105, // 137: ownship.agent.v1.State.projects:type_name -> ownship.agent.v1.ProjectState
-	99,  // 138: ownship.agent.v1.Heartbeat.nodes:type_name -> ownship.agent.v1.NodeInfo
-	5,   // 139: ownship.agent.v1.BuildConfig.type:type_name -> ownship.agent.v1.BuildType
-	6,   // 140: ownship.agent.v1.AgentService.Pair:input_type -> ownship.agent.v1.PairRequest
-	67,  // 141: ownship.agent.v1.AgentService.Connect:input_type -> ownship.agent.v1.Event
-	7,   // 142: ownship.agent.v1.AgentService.Pair:output_type -> ownship.agent.v1.PairResponse
-	8,   // 143: ownship.agent.v1.AgentService.Connect:output_type -> ownship.agent.v1.Command
-	142, // [142:144] is the sub-list for method output_type
-	140, // [140:142] is the sub-list for method input_type
-	140, // [140:140] is the sub-list for extension type_name
-	140, // [140:140] is the sub-list for extension extendee
-	0,   // [0:140] is the sub-list for field type_name
+	109, // 0: ownship.agent.v1.PairRequest.agent:type_name -> ownship.agent.v1.AgentInfo
+	49,  // 1: ownship.agent.v1.Command.deploy:type_name -> ownship.agent.v1.Deploy
+	64,  // 2: ownship.agent.v1.Command.destroy:type_name -> ownship.agent.v1.Destroy
+	67,  // 3: ownship.agent.v1.Command.agent_update:type_name -> ownship.agent.v1.AgentUpdate
+	65,  // 4: ownship.agent.v1.Command.route_update:type_name -> ownship.agent.v1.RouteUpdate
+	41,  // 5: ownship.agent.v1.Command.sleep:type_name -> ownship.agent.v1.Sleep
+	43,  // 6: ownship.agent.v1.Command.wake:type_name -> ownship.agent.v1.Wake
+	46,  // 7: ownship.agent.v1.Command.run_command:type_name -> ownship.agent.v1.RunCommand
+	47,  // 8: ownship.agent.v1.Command.terminal_input:type_name -> ownship.agent.v1.TerminalInput
+	40,  // 9: ownship.agent.v1.Command.request_state:type_name -> ownship.agent.v1.RequestState
+	34,  // 10: ownship.agent.v1.Command.backup:type_name -> ownship.agent.v1.Backup
+	35,  // 11: ownship.agent.v1.Command.restore_backup:type_name -> ownship.agent.v1.RestoreBackup
+	36,  // 12: ownship.agent.v1.Command.delete_backup:type_name -> ownship.agent.v1.DeleteBackup
+	37,  // 13: ownship.agent.v1.Command.disk_usage:type_name -> ownship.agent.v1.DiskUsage
+	38,  // 14: ownship.agent.v1.Command.prune:type_name -> ownship.agent.v1.Prune
+	39,  // 15: ownship.agent.v1.Command.check_image_update:type_name -> ownship.agent.v1.CheckImageUpdate
+	30,  // 16: ownship.agent.v1.Command.list_volume_files:type_name -> ownship.agent.v1.ListVolumeFiles
+	31,  // 17: ownship.agent.v1.Command.read_volume_file:type_name -> ownship.agent.v1.ReadVolumeFile
+	66,  // 18: ownship.agent.v1.Command.network_update:type_name -> ownship.agent.v1.NetworkUpdate
+	82,  // 19: ownship.agent.v1.Command.relay_request:type_name -> ownship.agent.v1.RelayRequest
+	27,  // 20: ownship.agent.v1.Command.db_query:type_name -> ownship.agent.v1.DbQuery
+	24,  // 21: ownship.agent.v1.Command.adopt:type_name -> ownship.agent.v1.Adopt
+	25,  // 22: ownship.agent.v1.Command.uninstall:type_name -> ownship.agent.v1.Uninstall
+	21,  // 23: ownship.agent.v1.Command.convert_prepare:type_name -> ownship.agent.v1.ConvertPrepare
+	22,  // 24: ownship.agent.v1.Command.convert_commit:type_name -> ownship.agent.v1.ConvertCommit
+	23,  // 25: ownship.agent.v1.Command.convert_rollback:type_name -> ownship.agent.v1.ConvertRollback
+	19,  // 26: ownship.agent.v1.Command.fetch_vm_image:type_name -> ownship.agent.v1.FetchVmImage
+	20,  // 27: ownship.agent.v1.Command.remove_vm_image:type_name -> ownship.agent.v1.RemoveVmImage
+	44,  // 28: ownship.agent.v1.Command.set_root_password:type_name -> ownship.agent.v1.SetRootPassword
+	15,  // 29: ownship.agent.v1.Command.balancer_update:type_name -> ownship.agent.v1.BalancerUpdate
+	10,  // 30: ownship.agent.v1.Command.terraform_run:type_name -> ownship.agent.v1.TerraformRun
+	9,   // 31: ownship.agent.v1.Command.cancel_deploy:type_name -> ownship.agent.v1.CancelDeploy
+	110, // 32: ownship.agent.v1.TerraformRun.repo:type_name -> ownship.agent.v1.RepoSource
+	117, // 33: ownship.agent.v1.TerraformRun.env:type_name -> ownship.agent.v1.TerraformRun.EnvEntry
+	11,  // 34: ownship.agent.v1.TerraformRun.backend:type_name -> ownship.agent.v1.TerraformBackend
+	4,   // 35: ownship.agent.v1.TerraformLog.stream:type_name -> ownship.agent.v1.LogStream
+	13,  // 36: ownship.agent.v1.TerraformResult.changes:type_name -> ownship.agent.v1.TerraformChange
+	16,  // 37: ownship.agent.v1.BalancerUpdate.peers:type_name -> ownship.agent.v1.BalancerPeer
+	114, // 38: ownship.agent.v1.BalancerUpdate.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
+	17,  // 39: ownship.agent.v1.FetchVmImage.source:type_name -> ownship.agent.v1.VmImageSource
+	1,   // 40: ownship.agent.v1.ConvertPrepare.to_kind:type_name -> ownship.agent.v1.GuestKind
+	111, // 41: ownship.agent.v1.ConvertPrepare.resources:type_name -> ownship.agent.v1.Resources
+	56,  // 42: ownship.agent.v1.ConvertPrepare.network:type_name -> ownship.agent.v1.NetworkConfig
+	2,   // 43: ownship.agent.v1.ConvertPrepare.container_engine:type_name -> ownship.agent.v1.ContainerEngine
+	17,  // 44: ownship.agent.v1.ConvertPrepare.vm_image_source:type_name -> ownship.agent.v1.VmImageSource
+	18,  // 45: ownship.agent.v1.ConvertPrepare.rhel_subscription:type_name -> ownship.agent.v1.RhelSubscription
+	26,  // 46: ownship.agent.v1.Adopt.workloads:type_name -> ownship.agent.v1.AdoptedWorkload
+	1,   // 47: ownship.agent.v1.AdoptedWorkload.guest_kind:type_name -> ownship.agent.v1.GuestKind
+	28,  // 48: ownship.agent.v1.DbQuery.statements:type_name -> ownship.agent.v1.DbStatement
+	29,  // 49: ownship.agent.v1.DbStatement.params:type_name -> ownship.agent.v1.DbValue
+	33,  // 50: ownship.agent.v1.Backup.service:type_name -> ownship.agent.v1.ServiceDump
+	32,  // 51: ownship.agent.v1.Backup.s3:type_name -> ownship.agent.v1.S3Target
+	33,  // 52: ownship.agent.v1.RestoreBackup.service:type_name -> ownship.agent.v1.ServiceDump
+	32,  // 53: ownship.agent.v1.RestoreBackup.s3:type_name -> ownship.agent.v1.S3Target
+	32,  // 54: ownship.agent.v1.DeleteBackup.s3:type_name -> ownship.agent.v1.S3Target
+	59,  // 55: ownship.agent.v1.CheckImageUpdate.auth:type_name -> ownship.agent.v1.RegistryAuth
+	42,  // 56: ownship.agent.v1.Sleep.waker:type_name -> ownship.agent.v1.WakerConfig
+	62,  // 57: ownship.agent.v1.WakerConfig.health:type_name -> ownship.agent.v1.HealthcheckConfig
+	48,  // 58: ownship.agent.v1.TerminalInput.exec:type_name -> ownship.agent.v1.TerminalExec
+	0,   // 59: ownship.agent.v1.TerminalInput.target:type_name -> ownship.agent.v1.TerminalTarget
+	115, // 60: ownship.agent.v1.TerminalExec.env:type_name -> ownship.agent.v1.EnvEntry
+	110, // 61: ownship.agent.v1.Deploy.repo:type_name -> ownship.agent.v1.RepoSource
+	111, // 62: ownship.agent.v1.Deploy.resources:type_name -> ownship.agent.v1.Resources
+	112, // 63: ownship.agent.v1.Deploy.build:type_name -> ownship.agent.v1.BuildConfig
+	113, // 64: ownship.agent.v1.Deploy.runtime:type_name -> ownship.agent.v1.RuntimeConfig
+	114, // 65: ownship.agent.v1.Deploy.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
+	115, // 66: ownship.agent.v1.Deploy.env:type_name -> ownship.agent.v1.EnvEntry
+	62,  // 67: ownship.agent.v1.Deploy.health:type_name -> ownship.agent.v1.HealthcheckConfig
+	63,  // 68: ownship.agent.v1.Deploy.cache:type_name -> ownship.agent.v1.CacheConfig
+	61,  // 69: ownship.agent.v1.Deploy.volumes:type_name -> ownship.agent.v1.VolumeMount
+	59,  // 70: ownship.agent.v1.Deploy.registry_auth:type_name -> ownship.agent.v1.RegistryAuth
+	58,  // 71: ownship.agent.v1.Deploy.basic_auth:type_name -> ownship.agent.v1.BasicAuth
+	60,  // 72: ownship.agent.v1.Deploy.links:type_name -> ownship.agent.v1.ProjectLink
+	57,  // 73: ownship.agent.v1.Deploy.restore:type_name -> ownship.agent.v1.RestoreHint
+	56,  // 74: ownship.agent.v1.Deploy.network:type_name -> ownship.agent.v1.NetworkConfig
+	55,  // 75: ownship.agent.v1.Deploy.hooks:type_name -> ownship.agent.v1.DeployHooks
+	53,  // 76: ownship.agent.v1.Deploy.lan:type_name -> ownship.agent.v1.LanTarget
+	54,  // 77: ownship.agent.v1.Deploy.tailscale:type_name -> ownship.agent.v1.TailscaleTarget
+	52,  // 78: ownship.agent.v1.Deploy.compose:type_name -> ownship.agent.v1.ComposeConfig
+	2,   // 79: ownship.agent.v1.Deploy.container_engine:type_name -> ownship.agent.v1.ContainerEngine
+	1,   // 80: ownship.agent.v1.Deploy.guest_kind:type_name -> ownship.agent.v1.GuestKind
+	17,  // 81: ownship.agent.v1.Deploy.vm_image_source:type_name -> ownship.agent.v1.VmImageSource
+	18,  // 82: ownship.agent.v1.Deploy.rhel_subscription:type_name -> ownship.agent.v1.RhelSubscription
+	32,  // 83: ownship.agent.v1.RestoreHint.s3:type_name -> ownship.agent.v1.S3Target
+	114, // 84: ownship.agent.v1.RouteUpdate.cloudflare:type_name -> ownship.agent.v1.CloudflareTarget
+	53,  // 85: ownship.agent.v1.RouteUpdate.lan:type_name -> ownship.agent.v1.LanTarget
+	56,  // 86: ownship.agent.v1.NetworkUpdate.network:type_name -> ownship.agent.v1.NetworkConfig
+	97,  // 87: ownship.agent.v1.Event.hello:type_name -> ownship.agent.v1.Hello
+	101, // 88: ownship.agent.v1.Event.lifecycle:type_name -> ownship.agent.v1.Lifecycle
+	102, // 89: ownship.agent.v1.Event.log:type_name -> ownship.agent.v1.LogChunk
+	103, // 90: ownship.agent.v1.Event.deployed:type_name -> ownship.agent.v1.Deployed
+	104, // 91: ownship.agent.v1.Event.error:type_name -> ownship.agent.v1.Failure
+	105, // 92: ownship.agent.v1.Event.state:type_name -> ownship.agent.v1.State
+	107, // 93: ownship.agent.v1.Event.heartbeat:type_name -> ownship.agent.v1.Heartbeat
+	108, // 94: ownship.agent.v1.Event.ack:type_name -> ownship.agent.v1.Ack
+	91,  // 95: ownship.agent.v1.Event.runtime_log:type_name -> ownship.agent.v1.RuntimeLogChunk
+	92,  // 96: ownship.agent.v1.Event.metrics:type_name -> ownship.agent.v1.Metrics
+	94,  // 97: ownship.agent.v1.Event.sleep_state:type_name -> ownship.agent.v1.SleepStateChanged
+	95,  // 98: ownship.agent.v1.Event.command_result:type_name -> ownship.agent.v1.CommandResult
+	96,  // 99: ownship.agent.v1.Event.terminal_output:type_name -> ownship.agent.v1.TerminalOutput
+	87,  // 100: ownship.agent.v1.Event.backup_result:type_name -> ownship.agent.v1.BackupResult
+	88,  // 101: ownship.agent.v1.Event.disk_usage:type_name -> ownship.agent.v1.DiskUsageReport
+	90,  // 102: ownship.agent.v1.Event.image_update:type_name -> ownship.agent.v1.ImageUpdateStatus
+	81,  // 103: ownship.agent.v1.Event.volume_file_list:type_name -> ownship.agent.v1.VolumeFileList
+	86,  // 104: ownship.agent.v1.Event.volume_file_chunk:type_name -> ownship.agent.v1.VolumeFileChunk
+	76,  // 105: ownship.agent.v1.Event.hardware:type_name -> ownship.agent.v1.HardwareReport
+	85,  // 106: ownship.agent.v1.Event.relay_response:type_name -> ownship.agent.v1.RelayResponse
+	71,  // 107: ownship.agent.v1.Event.db_query_result:type_name -> ownship.agent.v1.DbQueryResult
+	70,  // 108: ownship.agent.v1.Event.convert_result:type_name -> ownship.agent.v1.ConvertResult
+	51,  // 109: ownship.agent.v1.Event.vm_image_fetch_status:type_name -> ownship.agent.v1.VmImageFetchStatus
+	69,  // 110: ownship.agent.v1.Event.app_health:type_name -> ownship.agent.v1.AppHealth
+	45,  // 111: ownship.agent.v1.Event.root_password_result:type_name -> ownship.agent.v1.RootPasswordResult
+	12,  // 112: ownship.agent.v1.Event.terraform_log:type_name -> ownship.agent.v1.TerraformLog
+	14,  // 113: ownship.agent.v1.Event.terraform_result:type_name -> ownship.agent.v1.TerraformResult
+	72,  // 114: ownship.agent.v1.DbQueryResult.results:type_name -> ownship.agent.v1.DbResultSet
+	73,  // 115: ownship.agent.v1.DbResultSet.columns:type_name -> ownship.agent.v1.DbColumn
+	74,  // 116: ownship.agent.v1.DbResultSet.rows:type_name -> ownship.agent.v1.DbRow
+	75,  // 117: ownship.agent.v1.DbRow.cells:type_name -> ownship.agent.v1.DbCell
+	77,  // 118: ownship.agent.v1.HardwareReport.disks:type_name -> ownship.agent.v1.DiskHealth
+	78,  // 119: ownship.agent.v1.HardwareReport.temperatures:type_name -> ownship.agent.v1.Temperature
+	79,  // 120: ownship.agent.v1.HardwareReport.ups:type_name -> ownship.agent.v1.UpsStatus
+	80,  // 121: ownship.agent.v1.VolumeFileList.entries:type_name -> ownship.agent.v1.VolumeFileEntry
+	83,  // 122: ownship.agent.v1.RelayRequest.head:type_name -> ownship.agent.v1.RelayHead
+	84,  // 123: ownship.agent.v1.RelayHead.headers:type_name -> ownship.agent.v1.RelayHeader
+	83,  // 124: ownship.agent.v1.RelayResponse.head:type_name -> ownship.agent.v1.RelayHead
+	89,  // 125: ownship.agent.v1.DiskUsageReport.volumes:type_name -> ownship.agent.v1.VolumeUsage
+	4,   // 126: ownship.agent.v1.RuntimeLogChunk.stream:type_name -> ownship.agent.v1.LogStream
+	93,  // 127: ownship.agent.v1.Metrics.samples:type_name -> ownship.agent.v1.ProjectMetrics
+	109, // 128: ownship.agent.v1.Hello.agent:type_name -> ownship.agent.v1.AgentInfo
+	100, // 129: ownship.agent.v1.Hello.nodes:type_name -> ownship.agent.v1.NodeInfo
+	99,  // 130: ownship.agent.v1.Hello.gpus:type_name -> ownship.agent.v1.Gpu
+	98,  // 131: ownship.agent.v1.Hello.engines:type_name -> ownship.agent.v1.EngineInfo
+	50,  // 132: ownship.agent.v1.Hello.vm_images:type_name -> ownship.agent.v1.VmImage
+	2,   // 133: ownship.agent.v1.EngineInfo.kind:type_name -> ownship.agent.v1.ContainerEngine
+	3,   // 134: ownship.agent.v1.Lifecycle.phase:type_name -> ownship.agent.v1.Phase
+	4,   // 135: ownship.agent.v1.LogChunk.stream:type_name -> ownship.agent.v1.LogStream
+	116, // 136: ownship.agent.v1.Deployed.actual:type_name -> ownship.agent.v1.ActualState
+	1,   // 137: ownship.agent.v1.Deployed.guest_kind:type_name -> ownship.agent.v1.GuestKind
+	106, // 138: ownship.agent.v1.State.projects:type_name -> ownship.agent.v1.ProjectState
+	100, // 139: ownship.agent.v1.Heartbeat.nodes:type_name -> ownship.agent.v1.NodeInfo
+	5,   // 140: ownship.agent.v1.BuildConfig.type:type_name -> ownship.agent.v1.BuildType
+	6,   // 141: ownship.agent.v1.AgentService.Pair:input_type -> ownship.agent.v1.PairRequest
+	68,  // 142: ownship.agent.v1.AgentService.Connect:input_type -> ownship.agent.v1.Event
+	7,   // 143: ownship.agent.v1.AgentService.Pair:output_type -> ownship.agent.v1.PairResponse
+	8,   // 144: ownship.agent.v1.AgentService.Connect:output_type -> ownship.agent.v1.Command
+	143, // [143:145] is the sub-list for method output_type
+	141, // [141:143] is the sub-list for method input_type
+	141, // [141:141] is the sub-list for extension type_name
+	141, // [141:141] is the sub-list for extension extendee
+	0,   // [0:141] is the sub-list for field type_name
 }
 
 func init() { file_ownship_agent_v1_agent_proto_init() }
@@ -10559,8 +10638,9 @@ func file_ownship_agent_v1_agent_proto_init() {
 		(*Command_SetRootPassword)(nil),
 		(*Command_BalancerUpdate)(nil),
 		(*Command_TerraformRun)(nil),
+		(*Command_CancelDeploy)(nil),
 	}
-	file_ownship_agent_v1_agent_proto_msgTypes[61].OneofWrappers = []any{
+	file_ownship_agent_v1_agent_proto_msgTypes[62].OneofWrappers = []any{
 		(*Event_Hello)(nil),
 		(*Event_Lifecycle)(nil),
 		(*Event_Log)(nil),
@@ -10595,7 +10675,7 @@ func file_ownship_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ownship_agent_v1_agent_proto_rawDesc), len(file_ownship_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   111,
+			NumMessages:   112,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

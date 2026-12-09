@@ -62,3 +62,12 @@ func TestHelloAnnouncesConvertApartFromVMs(t *testing.T) {
 		t.Fatal("a Docker host must not announce guest_convert")
 	}
 }
+
+// The gateway tells a restart from a reconnect by this id: a restart lost every deploy in flight.
+func TestHelloCarriesAStableInstanceID(t *testing.T) {
+	a := hello(config.Config{}, nil, nil, nil, "", nil, "", nil).GetHello().GetInstanceId()
+	b := hello(config.Config{}, nil, nil, nil, "", nil, "", nil).GetHello().GetInstanceId()
+	if len(a) < 16 || a != b {
+		t.Fatalf("instance id %q then %q, want one stable id per process", a, b)
+	}
+}
