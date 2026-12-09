@@ -15,7 +15,8 @@ func TestLocalResumeReStopsAsleepPodmanWorkloads(t *testing.T) {
 	_ = o.state.Set("dockersleepy", KindDocker)
 	_ = o.state.SetAsleep("dockersleepy", true)
 	calls := fakeEngineCmds(t, func([]string) ([]byte, error) { return nil, nil })
-	o.Resume(context.Background())
+	// Its later rounds would otherwise run in whichever test holds the fake 15s on.
+	o.Resume(t.Context())
 	o.resumeRound(context.Background())
 	has := func(want ...string) bool {
 		return slices.ContainsFunc(*calls, func(a []string) bool { return slices.Equal(a, want) })

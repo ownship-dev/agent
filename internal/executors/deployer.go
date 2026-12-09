@@ -143,8 +143,6 @@ func (d *Deployer) Deploy(ctx context.Context, cmd *agentv1.Deploy, emit Emit) e
 	logLine := func(stream agentv1.LogStream, text string) {
 		_ = emit(logChunk(id, seq.Add(1), stream, text))
 	}
-	// The old address is stale from here; Register below starts a fresh watch.
-	d.appmon.Pause(wl)
 	// Refuse before a host build, which would only be thrown away.
 	if normalizeGuestKind(cmd.GetGuestKind()) == GuestVM && d.orch.HostBuilds() {
 		return errVMNeedsProxmox
@@ -180,6 +178,9 @@ func (d *Deployer) Deploy(ctx context.Context, cmd *agentv1.Deploy, emit Emit) e
 		return err
 	}
 	d.rtl.Stop(wl)
+	// The old workload is replaced from here; Register below starts a fresh watch. A failed build
+	// before this point leaves the running app monitored.
+	d.appmon.Pause(wl)
 
 	env := d.resolveLinks(ctx, cmd, wl, logLine)
 	spec := d.buildRunSpec(cmd, wl, image, env, repoBuild, logLine)

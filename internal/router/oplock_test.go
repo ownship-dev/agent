@@ -296,3 +296,39 @@ func TestServiceDeployLocksOnTheService(t *testing.T) {
 		t.Fatalf("deploy key %q, backup key %q", workloadKey(deploy), workloadKey(backup))
 	}
 }
+
+func TestCancelThatArrivesBeforeItsDeployRefusesIt(t *testing.T) {
+	exec := newBlockingExec()
+	r := newTestRouter(exec)
+	ev := &events{}
+	r.Handle(context.Background(), cancelCmd("d1"), ev.emit)
+	done := make(chan struct{})
+	go func() {
+		r.Handle(context.Background(), deployCmd("d1", "p1"), ev.emit)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-exec.started:
+		t.Fatal("a deploy cancelled before it arrived was started")
+	case <-time.After(5 * time.Second):
+		t.Fatal("the deploy never ended")
+	}
+	if code := ev.failures()["d1"]; code != "CANCELLED" {
+		t.Fatalf("got %q", code)
+	}
+}
+
+func TestEarlyCancelsAreForgottenAfterAWhile(t *testing.T) {
+	var c cancels
+	c.cancel("d1")
+	c.early["d1"] = time.Now().Add(-earlyCancelTTL - time.Second)
+	c.cancel("d2")
+	if _, ok := c.early["d1"]; ok {
+		t.Fatal("an expired early cancel was kept")
+	}
+	_, cancel := context.WithCancelCause(context.Background())
+	if c.add("d2", cancel) {
+		t.Fatal("d2 was cancelled before it arrived")
+	}
+}

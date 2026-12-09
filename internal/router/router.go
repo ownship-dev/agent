@@ -94,7 +94,7 @@ func (r *Router) Handle(ctx context.Context, cmd *agentv1.Command, emit executor
 
 	if c := cmd.GetCancelDeploy(); c != nil {
 		if !r.cancels.cancel(c.GetDeploymentId()) {
-			r.log.Info("cancel ignored: deploy not running or past its build", "deployment_id", c.GetDeploymentId())
+			r.log.Info("cancel kept: deploy not running yet, or past its build", "deployment_id", c.GetDeploymentId())
 		}
 		return
 	}
@@ -342,7 +342,11 @@ func (r *Router) lockWorkload(ctx context.Context, cmd *agentv1.Command, key str
 	}
 	var onWait func()
 	if deploymentID != "" {
-		r.cancels.add(deploymentID, cancel)
+		if !r.cancels.add(deploymentID, cancel) {
+			cancel(nil)
+			_ = emit(failure(deploymentID, cancelledError()))
+			return ctx, emit, nil, false
+		}
 		emit = r.cancels.stopsBeingCancellable(deploymentID, emit)
 		onWait = func() { _ = emit(waitingLog(deploymentID)) }
 	}

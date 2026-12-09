@@ -107,22 +107,32 @@ func workloadKey(cmd *agentv1.Command) string {
 	return ""
 }
 
+// earlyCancelTTL is how long a cancel for a deploy not yet seen is kept for that deploy.
+const earlyCancelTTL = 15 * time.Minute
+
 // cancels holds the cancel of each deploy that may still be stopped (before PHASE_STARTING).
 type cancels struct {
-	mu sync.Mutex
-	m  map[string]context.CancelCauseFunc
+	mu    sync.Mutex
+	m     map[string]context.CancelCauseFunc
+	early map[string]time.Time
 }
 
-func (c *cancels) add(id string, fn context.CancelCauseFunc) {
+// add registers a deploy's cancel; false means a cancel for it already arrived.
+func (c *cancels) add(id string, fn context.CancelCauseFunc) bool {
 	if id == "" {
-		return
+		return true
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if _, ok := c.early[id]; ok {
+		delete(c.early, id)
+		return false
+	}
 	if c.m == nil {
 		c.m = map[string]context.CancelCauseFunc{}
 	}
 	c.m[id] = fn
+	return true
 }
 
 func (c *cancels) drop(id string) {
@@ -139,8 +149,27 @@ func (c *cancels) cancel(id string) bool {
 	delete(c.m, id)
 	if ok {
 		fn(errCancelRequested)
+		return true
 	}
-	return ok
+	c.remember(id)
+	return false
+}
+
+// remember keeps a cancel whose deploy has not arrived, since the two can cross on the way.
+func (c *cancels) remember(id string) {
+	if id == "" {
+		return
+	}
+	now := time.Now()
+	for k, at := range c.early {
+		if now.Sub(at) > earlyCancelTTL {
+			delete(c.early, k)
+		}
+	}
+	if c.early == nil {
+		c.early = map[string]time.Time{}
+	}
+	c.early[id] = now
 }
 
 // start takes the deploy out of reach of a cancel; false means a cancel got there first.
