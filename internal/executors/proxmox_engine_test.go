@@ -3,6 +3,7 @@ package executors
 import (
 	"context"
 	"errors"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -73,10 +74,22 @@ func TestLxcScriptsFollowTheEngine(t *testing.T) {
 func TestLxcBuildRunsTheHostStepsInsideTheContainer(t *testing.T) {
 	for _, step := range buildSteps(NewPodmanEngine(), "img", false) {
 		got := strings.Join(lxcStepCmd(context.Background(), guestRef{lxcGuest{}, "105"}, "/root/app", step).Args, " ")
-		want := `pct exec 105 -- sh -c cd "$1" && shift && exec "$@" sh /root/app ` + strings.Join(step, " ")
+		want := `pct exec 105 -- sh -c ` + guestPathPrefix + `cd "$1" && shift && exec "$@" sh /root/app ` + strings.Join(step, " ")
 		if got != want {
 			t.Errorf("argv %q, want %q", got, want)
 		}
+	}
+}
+
+// The nixpacks installer drops its binary in /usr/local/bin, which pct exec leaves off PATH.
+func TestLxcStepsSeeUsrLocalBin(t *testing.T) {
+	cmd := exec.Command("env", "-i", "PATH=/usr/bin:/bin", "sh", "-c", guestPathPrefix+`cd "$1" && shift && exec "$@"`, "sh", "/", "sh", "-c", `echo "$PATH"`)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(":"+strings.TrimSpace(string(out))+":", ":/usr/local/bin:") {
+		t.Errorf("PATH inside the step %q lacks /usr/local/bin", out)
 	}
 }
 

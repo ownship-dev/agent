@@ -1475,7 +1475,7 @@ func (o *ProxmoxLXC) buildInLXC(ctx context.Context, eng *Engine, ref guestRef, 
 		return ref.cmd(ctx, "test", "-f", dir+"/Dockerfile").Run() == nil
 	})
 	if !dockerfile {
-		install := "command -v nixpacks >/dev/null 2>&1 || curl -fsSL https://nixpacks.com/install.sh | bash"
+		install := guestPathPrefix + "command -v nixpacks >/dev/null 2>&1 || curl -fsSL https://nixpacks.com/install.sh | bash"
 		if err := runStreamingCmd(ref.cmd(ctx, "sh", "-c", install), logLine); err != nil {
 			return fmt.Errorf("install nixpacks in lxc: %w", err)
 		}
@@ -1488,10 +1488,13 @@ func (o *ProxmoxLXC) buildInLXC(ctx context.Context, eng *Engine, ref guestRef, 
 	return nil
 }
 
+// pct exec hands commands a PATH without /usr/local/bin, where the nixpacks installer puts it.
+const guestPathPrefix = `PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"; export PATH; `
+
 // lxcStepCmd runs a host build step inside the guest from dir; dir and argv stay positional,
 // never part of the script.
 func lxcStepCmd(ctx context.Context, ref guestRef, dir string, argv []string) *exec.Cmd {
-	return ref.cmd(ctx, append([]string{"sh", "-c", `cd "$1" && shift && exec "$@"`, "sh", dir}, argv...)...)
+	return ref.cmd(ctx, append([]string{"sh", "-c", guestPathPrefix + `cd "$1" && shift && exec "$@"`, "sh", dir}, argv...)...)
 }
 
 // lxcFS reads a checkout inside the guest, resolving symlinks there rather than on the host.
