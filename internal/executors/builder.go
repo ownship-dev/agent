@@ -17,6 +17,9 @@ var buildLocaleEnv = []string{"LANG=C.UTF-8", "LC_ALL=C.UTF-8"}
 // buildImage uses a Dockerfile when present or requested, else Nixpacks.
 func buildImage(ctx context.Context, eng *Engine, dir, image string, build *agentv1.BuildConfig, onLine func(agentv1.LogStream, string)) error {
 	dockerfile := useDockerfile(dir, build.GetType())
+	if !dockerfile {
+		usePnpm10(hostFiles(dir), onLine)
+	}
 	if eng.Rootless {
 		staged, cleanup, err := stageForRootless(ctx, eng, dir)
 		if err != nil {

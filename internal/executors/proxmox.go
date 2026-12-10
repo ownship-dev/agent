@@ -1479,6 +1479,7 @@ func (o *ProxmoxLXC) buildInLXC(ctx context.Context, eng *Engine, ref guestRef, 
 		if err := runStreamingCmd(ref.cmd(ctx, "sh", "-c", install), logLine); err != nil {
 			return fmt.Errorf("install nixpacks in lxc: %w", err)
 		}
+		usePnpm10(guestFiles{ctx, ref, dir}, logLine)
 	}
 	for _, step := range buildSteps(eng, image, dockerfile) {
 		if err := runStreamingCmd(lxcStepCmd(ctx, ref, dir, step), logLine); err != nil {
