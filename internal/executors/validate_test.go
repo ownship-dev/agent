@@ -30,6 +30,11 @@ func TestSafeVolumeHostPath(t *testing.T) {
 		"..",
 		"",
 		"foo/../../bar",
+		"a;reboot",
+		"a && id",
+		"$(id)",
+		"a b",
+		"-rf",
 	}
 	for _, name := range bad {
 		if got, err := safeVolumeHostPath(name); err == nil {

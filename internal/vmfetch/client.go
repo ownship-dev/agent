@@ -39,11 +39,23 @@ const (
 // ErrNotPublic is returned for a connection to loopback, private, link-local or metadata space.
 var ErrNotPublic = errors.New("refusing a non-public address")
 
-var cgnat = netip.MustParsePrefix("100.64.0.0/10")
+var (
+	cgnat  = netip.MustParsePrefix("100.64.0.0/10")
+	nat64  = netip.MustParsePrefix("64:ff9b::/96")
+	sixTo4 = netip.MustParsePrefix("2002::/16")
+)
 
 // publicAddr is the dial-time guard; tests replace it to reach httptest servers.
 var publicAddr = func(a netip.Addr) bool {
 	a = a.Unmap()
+	// NAT64 and 6to4 carry an IPv4 a gateway would dial for us, so judge that instead.
+	if b := a.As16(); a.Is6() && (nat64.Contains(a) || sixTo4.Contains(a)) {
+		v4 := netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
+		if sixTo4.Contains(a) {
+			v4 = netip.AddrFrom4([4]byte{b[2], b[3], b[4], b[5]})
+		}
+		a = v4
+	}
 	return a.IsGlobalUnicast() && !a.IsPrivate() && !a.IsLoopback() && !a.IsLinkLocalUnicast() &&
 		!cgnat.Contains(a) && !(a.Is4() && a.As4()[0] == 0)
 }

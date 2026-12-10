@@ -111,3 +111,16 @@ func TestApplyRefusesEveryDowngrade(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionMustBeSigned(t *testing.T) {
+	sums := "aa  agent-linux-amd64\nbb  version.txt\n"
+	if err := versionSigned(sums, "bb"); err != nil {
+		t.Fatalf("a listed version.txt was refused: %v", err)
+	}
+	if versionSigned(sums, "cc") == nil {
+		t.Fatal("a version.txt that differs from the signed listing was accepted")
+	}
+	if versionSigned("aa  agent-linux-amd64\n", "bb") == nil {
+		t.Fatal("checksums without version.txt were accepted")
+	}
+}

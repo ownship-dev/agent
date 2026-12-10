@@ -193,6 +193,12 @@ func (c *checker) checkService(name string, svc map[string]any, volumes, network
 	} else if _, ok := svc["image"]; !ok {
 		c.fail(fmt.Sprintf("service %s: needs an image or a build", name), "services", name)
 	}
+	// A value the checks below can't read as a list is refused, not skipped.
+	for _, key := range []string{"cap_add", "security_opt"} {
+		if v, ok := svc[key]; ok && !isStringList(v) {
+			c.fail(fmt.Sprintf("service %s: %s must be a list of strings", name, key), at(key)...)
+		}
+	}
 	for _, capability := range stringList(svc["cap_add"]) {
 		if !allowedCaps[strings.TrimPrefix(strings.ToUpper(capability), "CAP_")] {
 			c.fail(fmt.Sprintf("service %s: capability %s is not allowed", name, capability), at("cap_add")...)
@@ -582,6 +588,19 @@ func safeRelPath(p string) bool {
 	}
 	clean := path.Clean(p)
 	return clean != ".." && !strings.HasPrefix(clean, "../")
+}
+
+func isStringList(v any) bool {
+	list, ok := v.([]any)
+	if !ok {
+		return v == nil
+	}
+	for _, item := range list {
+		if _, ok := item.(string); !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func stringList(v any) []string {

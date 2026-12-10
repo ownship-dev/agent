@@ -92,7 +92,7 @@ func SelfUpdate(ctx context.Context, goos, goarch string) (path, sum string, err
 		return "", "", err
 	}
 	// Polling `latest` isn't version-bound like Apply, so refuse a channel that went backwards.
-	latest, err := latestVersion(ctx, base)
+	latest, versionSum, err := latestVersion(ctx, base)
 	if err != nil {
 		return "", "", err
 	}
@@ -127,6 +127,9 @@ func SelfUpdate(ctx context.Context, goos, goarch string) (path, sum string, err
 		return "", "", err
 	}
 
+	if err := versionSigned(string(sums), versionSum); err != nil {
+		return "", "", err
+	}
 	want, err := checksumFor(string(sums), bin)
 	if err != nil {
 		return "", "", err
@@ -166,13 +169,22 @@ func NeedsUpdate(ctx context.Context, goos, goarch string) (bool, error) {
 	return want != cur, nil
 }
 
-// latestVersion reads version.txt, published with checksums.txt.
-func latestVersion(ctx context.Context, base string) (string, error) {
+// latestVersion reads version.txt and its sha256, which versionSigned checks against checksums.txt.
+func latestVersion(ctx context.Context, base string) (string, string, error) {
 	data, err := download(ctx, base+"/version.txt")
 	if err != nil {
-		return "", fmt.Errorf("fetch version: %w", err)
+		return "", "", fmt.Errorf("fetch version: %w", err)
 	}
-	return strings.TrimSpace(string(data)), nil
+	sum := sha256.Sum256(data)
+	return strings.TrimSpace(string(data)), hex.EncodeToString(sum[:]), nil
+}
+
+// versionSigned refuses an old signed release served under a forged, newer version.txt.
+func versionSigned(sums, versionSum string) error {
+	if want, err := checksumFor(sums, "version.txt"); err != nil || want != versionSum {
+		return fmt.Errorf("version.txt is not covered by the signed checksums")
+	}
+	return nil
 }
 
 func latestBase() (string, error) {

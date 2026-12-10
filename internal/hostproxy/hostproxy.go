@@ -23,20 +23,24 @@ type Options struct {
 // the waker and most apps route on.
 func To(target func() *url.URL, o Options) *httputil.ReverseProxy {
 	rp := &httputil.ReverseProxy{ErrorHandler: unreachable}
-	if o.KeepForwarded {
-		rp.Director = func(r *http.Request) {
-			u := target()
-			r.URL.Scheme, r.URL.Host = u.Scheme, u.Host
-		}
-		return rp
-	}
 	rp.Rewrite = func(pr *httputil.ProxyRequest) {
 		pr.SetURL(target())
 		pr.Out.Host = pr.In.Host
+		// Rewrite drops inbound X-Forwarded-*; an ingress in front already recorded the real client.
+		if o.KeepForwarded && pr.In.Header.Get("X-Forwarded-For") != "" {
+			for _, h := range forwardedHeaders {
+				if v := pr.In.Header.Values(h); len(v) > 0 {
+					pr.Out.Header[h] = v
+				}
+			}
+			return
+		}
 		pr.SetXForwarded()
 	}
 	return rp
 }
+
+var forwardedHeaders = []string{"X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"}
 
 // Fixed returns a proxy to one parsed target.
 func Fixed(u *url.URL, o Options) *httputil.ReverseProxy {

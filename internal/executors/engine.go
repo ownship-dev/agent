@@ -159,6 +159,35 @@ func (e *Engine) SocketPath() string {
 // ComposeCmd: Docker uses its plugin; Podman runs standalone docker-compose against its
 // Docker-compatible socket.
 func (e *Engine) ComposeCmd(ctx context.Context, args ...string) *exec.Cmd {
+	cmd := e.composeCmd(ctx, args...)
+	cmd.Env = composeProcessEnv(cmd.Env)
+	return cmd
+}
+
+// Compose fills bare `environment: [KEY]` entries and environment-sourced secrets from its own
+// environment, so it sees only what it needs to run, never the agent's.
+var composeEnvKeys = map[string]bool{}
+
+func init() {
+	for _, k := range []string{"PATH", "HOME", "USER", "LANG", "LC_ALL", "TMPDIR", "XDG_RUNTIME_DIR",
+		"DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT", "DOCKER_CERT_PATH", "DOCKER_TLS_VERIFY",
+		"SSL_CERT_FILE", "SSL_CERT_DIR", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+	} {
+		composeEnvKeys[k] = true
+	}
+}
+
+func composeProcessEnv(env []string) []string {
+	out := make([]string, 0, len(composeEnvKeys))
+	for _, kv := range env {
+		if k, _, ok := strings.Cut(kv, "="); ok && composeEnvKeys[k] {
+			out = append(out, kv)
+		}
+	}
+	return out
+}
+
+func (e *Engine) composeCmd(ctx context.Context, args ...string) *exec.Cmd {
 	s := e.SocketPath()
 	if s == "" {
 		return e.command(ctx, e.placed(append([]string{"docker", "compose"}, args...)...))

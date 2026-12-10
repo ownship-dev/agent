@@ -23,11 +23,6 @@ var qmOutput = func(ctx context.Context, args ...string) ([]byte, error) {
 	return exec.CommandContext(ctx, "qm", args...).CombinedOutput()
 }
 
-// qmCmd is for callers that stream or pipe qm.
-var qmCmd = func(ctx context.Context, args ...string) *exec.Cmd {
-	return exec.CommandContext(ctx, "qm", args...)
-}
-
 func qmErr(what string, out []byte, err error) error {
 	if msg := strings.TrimSpace(string(out)); msg != "" {
 		return fmt.Errorf("%s: %s", what, msg)

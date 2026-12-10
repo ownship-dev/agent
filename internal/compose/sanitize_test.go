@@ -75,6 +75,8 @@ func TestRefusesWhatReachesPastTheWorkload(t *testing.T) {
 		"post_start":        "services:\n  web:\n    image: x\n    post_start: [{command: id, privileged: true}]\n",
 		"network \"other\"": "services:\n  web:\n    image: x\n    networks: [other]\n",
 		"only the bridge":   "services:\n  web:\n    image: x\nnetworks:\n  n:\n    driver: host\n",
+		"cap_add must be":   "services:\n  web:\n    image: x\n    cap_add: SYS_ADMIN\n",
+		"security_opt must": "services:\n  web:\n    image: x\n    security_opt: {seccomp: unconfined}\n",
 	}
 	for want, src := range cases {
 		t.Run(want, func(t *testing.T) { refusedWith(t, src, want) })

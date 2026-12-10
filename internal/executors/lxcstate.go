@@ -49,16 +49,6 @@ func (s *lxcState) snapshot() map[string]string {
 	return out
 }
 
-func (s *lxcState) projectIDs() []string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	ids := make([]string, 0, len(s.Vmids))
-	for id := range s.Vmids {
-		ids = append(ids, id)
-	}
-	return ids
-}
-
 func (s *lxcState) set(projectID, vmid string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

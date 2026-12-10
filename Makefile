@@ -36,8 +36,8 @@ build-all:
 	GOOS=linux  GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o $(DIST)/$(REL)-linux-amd64 .
 	GOOS=linux  GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o $(DIST)/$(REL)-linux-arm64 .
 	GOOS=darwin GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o $(DIST)/$(REL)-darwin-arm64 .
-	@cd $(DIST) && shasum -a 256 $(REL)-* > checksums.txt
 	@echo "$(VERSION)" > $(DIST)/version.txt
+	@cd $(DIST) && shasum -a 256 $(REL)-* version.txt > checksums.txt
 
 test:
 	go test ./...

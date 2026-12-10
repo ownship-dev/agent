@@ -4,6 +4,7 @@ import (
 	"context"
 	"os/user"
 	"slices"
+	"strings"
 	"syscall"
 	"testing"
 
@@ -165,4 +166,17 @@ func TestRootlessEngineKeepsSupplementaryGroups(t *testing.T) {
 func lxcPrefix(vmid string) GuestPrefix {
 	p, _ := lxcGuest{}.ExecPrefix(context.Background(), vmid, false)
 	return p
+}
+
+func TestComposeSeesNoAgentSecrets(t *testing.T) {
+	t.Setenv("OWNSHIP_TEST_SECRET", "s3cret")
+	cmd := (&Engine{Kind: KindDocker, Bin: "docker"}).ComposeCmd(context.Background(), "up")
+	for _, kv := range cmd.Env {
+		if strings.HasPrefix(kv, "OWNSHIP_TEST_SECRET=") {
+			t.Fatal("compose inherited the agent's environment")
+		}
+	}
+	if !slices.ContainsFunc(cmd.Env, func(kv string) bool { return strings.HasPrefix(kv, "PATH=") }) {
+		t.Fatal("compose lost PATH")
+	}
 }
